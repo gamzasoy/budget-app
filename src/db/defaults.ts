@@ -13,6 +13,7 @@ const expense: [string, string, string][] = [
   ['의료', '💊', '#ef4444'],
   ['문화', '🎬', '#eab308'],
   ['경조사', '🎁', '#d946ef'],
+  ['저축', '🐷', '#16a34a'],
   ['기타', '💸', '#64748b'],
 ]
 
@@ -31,6 +32,9 @@ export const DEFAULT_CATEGORIES: NewCategory[] = [
     name, icon, color, type: 'income' as const, order: i, hidden: false,
   })),
 ]
+
+/** 이미 쓰고 있는 사람에게 나중에 추가한 기본 카테고리 */
+export const SAVING_CATEGORY = { name: '저축', icon: '🐷', color: '#16a34a' }
 
 export const DEFAULT_ACCOUNTS: Omit<Account, 'id'>[] = [
   { name: '카드', order: 0 },
