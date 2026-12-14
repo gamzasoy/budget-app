@@ -12,7 +12,7 @@ import { SettingsPage } from './pages/SettingsPage'
 // 차트 라이브러리가 커서 통계 탭을 열 때 불러온다.
 const StatsPage = lazy(() => import('./pages/StatsPage').then((m) => ({ default: m.StatsPage })))
 
-type Sheet = { open: false } | { open: true; editing?: Transaction }
+type Sheet = { open: false } | { open: true; editing?: Transaction; date?: string }
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('home')
@@ -25,7 +25,7 @@ export default function App() {
     requestPersistentStorage().catch(() => {})
   }, [])
 
-  const openNew = () => setSheet({ open: true })
+  const openNew = (date?: string) => setSheet({ open: true, date })
   const openEdit = (tx: Transaction) => setSheet({ open: true, editing: tx })
   const closeSheet = useCallback(() => setSheet({ open: false }), [])
 
@@ -40,7 +40,9 @@ export default function App() {
       {tab === 'home' && (
         <HomePage month={month} onMonthChange={setMonth} onSelect={openEdit} onSeeAll={() => changeTab('history')} />
       )}
-      {tab === 'history' && <HistoryPage month={month} onMonthChange={setMonth} onSelect={openEdit} />}
+      {tab === 'history' && (
+        <HistoryPage month={month} onMonthChange={setMonth} onSelect={openEdit} onAdd={openNew} />
+      )}
       {tab === 'stats' && (
         <Suspense fallback={<p className="py-10 text-center font-cute text-ink-soft">🐷 불러오는 중…</p>}>
           <StatsPage month={month} onMonthChange={setMonth} />
@@ -48,10 +50,16 @@ export default function App() {
       )}
       {tab === 'settings' && <SettingsPage />}
 
-      <BottomNav tab={tab} onChange={changeTab} onAdd={openNew} />
+      <BottomNav tab={tab} onChange={changeTab} onAdd={() => openNew()} />
 
       {sheet.open && (
-        <TransactionSheet key={sheet.editing?.id ?? 'new'} editing={sheet.editing} onClose={closeSheet} onAlert={setToast} />
+        <TransactionSheet
+          key={sheet.editing?.id ?? 'new'}
+          editing={sheet.editing}
+          initialDate={sheet.date}
+          onClose={closeSheet}
+          onAlert={setToast}
+        />
       )}
       {toast && <Toast message={toast} onDone={closeToast} />}
     </div>

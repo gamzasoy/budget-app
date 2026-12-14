@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CalendarView } from '../components/CalendarView'
 import { DayList } from '../components/DayList'
 import { MonthNav } from '../components/MonthNav'
 import { useCategoryMap, useMonthTransactions } from '../db/hooks'
@@ -10,13 +11,84 @@ interface Props {
   month: string
   onMonthChange: (m: string) => void
   onSelect: (tx: Transaction) => void
+  onAdd: (date: string) => void
 }
 
-export function HistoryPage({ month, onMonthChange, onSelect }: Props) {
+type View = 'list' | 'calendar'
+const VIEW_KEY = 'budget-app:historyView'
+
+export function HistoryPage({ month, onMonthChange, onSelect, onAdd }: Props) {
+  // 마지막으로 본 방식(목록/달력)을 기억한다.
+  const [view, setViewState] = useState<View>(() =>
+    localStorage.getItem(VIEW_KEY) === 'calendar' ? 'calendar' : 'list',
+  )
+  const setView = (v: View) => {
+    setViewState(v)
+    localStorage.setItem(VIEW_KEY, v)
+  }
   const all = useMonthTransactions(month)
+  const [query, setQuery] = useState('')
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-3 wide:flex wide:items-center wide:gap-6 wide:space-y-0">
+        <div className="wide:w-72 wide:shrink-0">
+          <MonthNav month={month} onChange={onMonthChange} />
+        </div>
+        <div className="flex rounded-full bg-white p-1 shadow-soft wide:order-last wide:w-56 wide:shrink-0">
+          {(
+            [
+              ['list', '📋 목록'],
+              ['calendar', '📅 달력'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setView(id)}
+              aria-pressed={view === id}
+              className={`press flex-1 rounded-full py-1.5 font-cute text-sm ${
+                view === id ? 'bg-rose-400 text-white' : 'text-ink-soft'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {view === 'list' ? (
+          <label className="flex flex-1 items-center gap-2 rounded-full bg-white px-4 py-2 shadow-soft focus-within:ring-2 focus-within:ring-rose-200">
+            <span aria-hidden>🔍</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="메모·카테고리 검색"
+              className="w-full bg-transparent text-base outline-none placeholder:text-ink-soft/70"
+            />
+          </label>
+        ) : (
+          <div className="hidden flex-1 wide:block" />
+        )}
+      </div>
+
+      {view === 'calendar' ? (
+        <CalendarView month={month} transactions={all} onSelect={onSelect} onAdd={onAdd} />
+      ) : (
+        <ListView all={all} query={query} onSelect={onSelect} />
+      )}
+    </div>
+  )
+}
+
+interface ListProps {
+  all: Transaction[]
+  query: string
+  onSelect: (tx: Transaction) => void
+}
+
+function ListView({ all, query, onSelect }: ListProps) {
   const catMap = useCategoryMap()
   const [type, setType] = useState<TxType | 'all'>('all')
-  const [query, setQuery] = useState('')
 
   const q = query.trim().toLowerCase()
   const txs = all.filter((t) => {
@@ -28,23 +100,7 @@ export function HistoryPage({ month, onMonthChange, onSelect }: Props) {
   const { income, expense } = summarize(txs)
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-3 wide:flex wide:items-center wide:gap-6 wide:space-y-0">
-        <div className="wide:w-72 wide:shrink-0">
-          <MonthNav month={month} onChange={onMonthChange} />
-        </div>
-        <label className="flex flex-1 items-center gap-2 rounded-full bg-white px-4 py-2 shadow-soft focus-within:ring-2 focus-within:ring-rose-200">
-          <span aria-hidden>🔍</span>
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="메모·카테고리 검색"
-            className="w-full bg-transparent text-base outline-none placeholder:text-ink-soft/70"
-          />
-        </label>
-      </div>
-
+    <>
       <div className="flex items-center gap-1.5">
         {(
           [
@@ -80,6 +136,6 @@ export function HistoryPage({ month, onMonthChange, onSelect }: Props) {
       ) : (
         <DayList transactions={txs} onSelect={onSelect} columns />
       )}
-    </div>
+    </>
   )
 }

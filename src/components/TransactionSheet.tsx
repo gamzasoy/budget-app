@@ -11,12 +11,14 @@ const LAST_ACCOUNT_KEY = 'budget-app:lastAccountId'
 interface Props {
   /** 수정할 거래. 없으면 새로 추가 */
   editing?: Transaction
+  /** 새로 추가할 때 미리 채울 날짜 */
+  initialDate?: string
   onClose: () => void
   /** 예산 경계를 넘었을 때 알림 */
   onAlert?: (message: string) => void
 }
 
-export function TransactionSheet({ editing, onClose, onAlert }: Props) {
+export function TransactionSheet({ editing, initialDate, onClose, onAlert }: Props) {
   const categories = useCategories()
   const accounts = useAccounts()
 
@@ -26,7 +28,7 @@ export function TransactionSheet({ editing, onClose, onAlert }: Props) {
   const [accountId, setAccountId] = useState<number | undefined>(
     editing?.accountId ?? (Number(localStorage.getItem(LAST_ACCOUNT_KEY)) || undefined),
   )
-  const [date, setDate] = useState(editing?.date ?? today())
+  const [date, setDate] = useState(editing?.date ?? initialDate ?? today())
   const [memo, setMemo] = useState(editing?.memo ?? '')
   const [error, setError] = useState('')
   const amountRef = useRef<HTMLInputElement>(null)
