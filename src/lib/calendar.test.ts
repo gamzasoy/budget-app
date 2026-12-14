@@ -35,8 +35,8 @@ describe('dailyTotals', () => {
       tx({ date: '2026-12-01', amount: 500, type: 'income' }),
       tx({ date: '2026-12-02', amount: 7000 }),
     ])
-    expect(m.get('2026-12-01')).toEqual({ income: 500, expense: 3000, saving: 0, count: 2 })
-    expect(m.get('2026-12-02')).toEqual({ income: 0, expense: 7000, saving: 0, count: 1 })
+    expect(m.get('2026-12-01')).toEqual({ income: 500, expense: 3000, refund: 0, saving: 0, count: 2 })
+    expect(m.get('2026-12-02')).toEqual({ income: 0, expense: 7000, refund: 0, saving: 0, count: 1 })
   })
 })
 
@@ -64,5 +64,19 @@ describe('noSpendDays', () => {
   })
   it('기록이 없으면 비어 있다', () => {
     expect(noSpendDays('2026-12', totals, undefined, '2026-12-06').size).toBe(0)
+  })
+})
+
+describe('환급', () => {
+  it('그 날 지출에서 빼고, 환급만 있는 날은 무지출', () => {
+    const m = dailyTotals([
+      tx({ date: '2026-12-01', amount: 3000 }),
+      tx({ date: '2026-12-01', amount: 1000, refund: true }),
+      tx({ date: '2026-12-02', amount: 2000, refund: true }),
+    ])
+    expect(m.get('2026-12-01')).toMatchObject({ expense: 2000, refund: 1000 })
+    expect(m.get('2026-12-02')).toMatchObject({ expense: -2000, refund: 2000 })
+    const ns = noSpendDays('2026-12', m, '2026-12-01', '2026-12-02')
+    expect([...ns]).toEqual(['2026-12-02'])
   })
 })

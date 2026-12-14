@@ -76,3 +76,14 @@ describe('balanceBase / accountIcon', () => {
     expect(accountIcon('비상금')).toBe('👛')
   })
 })
+
+describe('환급', () => {
+  it('잔액에 더하고, 그 달 사용액에서 뺀다', () => {
+    const txs = [
+      tx({ accountId: 1, date: '2026-12-11', amount: 9000 }),
+      tx({ accountId: 1, date: '2026-12-12', amount: 3000, refund: true }),
+    ]
+    expect(accountBalance(bank, txs, '2026-12-31')).toBe(500000 - 9000 + 3000)
+    expect(summarizeAccounts([bank], txs, '2026-12', '2026-12-31')[0]).toMatchObject({ expense: 6000, income: 0 })
+  })
+})

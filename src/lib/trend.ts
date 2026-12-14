@@ -1,5 +1,6 @@
 import type { Transaction, TxType } from '../db/types'
 import { addMonths, monthOf } from './date'
+import { netAmount } from './summary'
 
 /** month를 마지막으로 하는 n개월 (오래된 달부터) */
 export function lastMonths(month: string, n: number): string[] {
@@ -18,7 +19,7 @@ export function monthlyTotals(txs: Transaction[], months: string[]): MonthTotal[
   const map = new Map(months.map((m) => [m, { month: m, income: 0, expense: 0, saving: 0 }]))
   for (const t of txs) {
     const row = map.get(monthOf(t.date))
-    if (row) row[t.type] += t.amount
+    if (row) row[t.type] += netAmount(t)
   }
   return months.map((m) => map.get(m)!)
 }
@@ -47,8 +48,8 @@ export function compareToPrevious(
   for (const t of txs) {
     if (t.type !== type) continue
     const m = monthOf(t.date)
-    if (m === month) current += t.amount
-    else if (m === prev && (sameDay === null || Number(t.date.slice(8)) <= sameDay)) previous += t.amount
+    if (m === month) current += netAmount(t)
+    else if (m === prev && (sameDay === null || Number(t.date.slice(8)) <= sameDay)) previous += netAmount(t)
   }
   return { current, previous, sameDay }
 }

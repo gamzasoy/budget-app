@@ -12,6 +12,11 @@ export interface Transaction {
   createdAt: number
   /** 고정지출로 자동 등록된 거래면 그 규칙 id */
   recurringId?: number
+  /**
+   * 환급·환불 (지출에만 쓴다). 돌려받은 돈이라 그 카테고리 지출에서 빼고, 잔액에는 더한다.
+   * 예: 모두의 카드 교통비 환급 → 교통 카테고리의 환급 거래
+   */
+  refund?: boolean
 }
 
 export interface Category {

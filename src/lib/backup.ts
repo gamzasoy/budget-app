@@ -1,7 +1,7 @@
 import type { Account, Budget, Category, Recurring, Template, Transaction } from '../db/types'
 
 export const BACKUP_APP = 'budget-app'
-export const BACKUP_VERSION = 4
+export const BACKUP_VERSION = 5
 
 export interface BackupFile {
   app: typeof BACKUP_APP
@@ -58,7 +58,8 @@ export function validateBackup(data: unknown): BackupFile {
       isObj(t) && isInt(t.id) && isStr(t.date) && DATE_RE.test(t.date) &&
       isInt(t.amount) && t.amount > 0 && isType(t.type) &&
       isInt(t.categoryId) && catIds.has(t.categoryId) &&
-      isInt(t.accountId) && accIds.has(t.accountId)
+      isInt(t.accountId) && accIds.has(t.accountId) &&
+      (t.refund === undefined || (typeof t.refund === 'boolean' && (!t.refund || t.type === 'expense')))
     if (!ok) throw new Error(`거래 ${i + 1}번 항목이 올바르지 않아요.`)
   })
 
@@ -117,6 +118,7 @@ export function validateBackup(data: unknown): BackupFile {
       memo: isStr(t.memo) ? t.memo : '',
       createdAt: isInt(t.createdAt) ? t.createdAt : 0,
       ...(isInt(t.recurringId) && recIds.has(t.recurringId) ? { recurringId: t.recurringId } : {}),
+      ...(t.refund === true ? { refund: true } : {}),
     })),
     budgets: budgets.map((b) => ({ id: b.id, categoryId: b.categoryId, fromMonth: b.fromMonth, amount: b.amount })),
     recurrings: recurrings.map((r) => ({

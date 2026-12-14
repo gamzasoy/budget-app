@@ -20,7 +20,12 @@ export function useSuggestions(limit = 6): Suggestion[] {
         db.transactions.where('date').aboveOrEqual(from).toArray(),
         db.templates.toArray(),
       ])
-      return suggestFrequent(txs, templates, limit)
+      // 환급은 즐겨찾기로 다시 적는 거래가 아니라서 뺀다
+      return suggestFrequent(
+        txs.filter((t) => !t.refund),
+        templates,
+        limit,
+      )
     }, [limit]) ?? []
   )
 }

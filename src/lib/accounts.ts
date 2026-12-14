@@ -19,7 +19,9 @@ export function afterBase(t: Pick<Transaction, 'date' | 'createdAt'>, a: Account
   return t.date > d || (t.date === d && t.createdAt > (a.baseSetAt ?? 0))
 }
 
-const signed = (t: Pick<Transaction, 'type' | 'amount'>) => (t.type === 'income' ? t.amount : -t.amount)
+/** 잔액에 더하는 값. 수입과 환급은 들어온 돈, 지출과 저축은 나간 돈 */
+const signed = (t: Pick<Transaction, 'type' | 'amount' | 'refund'>) =>
+  t.type === 'income' || t.refund ? t.amount : -t.amount
 
 /** 오늘까지의 잔액. 미래 날짜로 적어 둔 거래는 빼고 */
 export function accountBalance(a: Account, txs: Transaction[], todayKey: string): number | null {
@@ -45,8 +47,9 @@ export function summarizeAccounts(
     for (const t of txs) {
       if (t.accountId !== account.id || !t.date.startsWith(month)) continue
       count++
-      // 저축도 이 결제수단에서 나간 돈
+      // 저축도 이 결제수단에서 나간 돈. 환급은 그 달 사용액에서 뺀다
       if (t.type === 'income') income += t.amount
+      else if (t.refund) expense -= t.amount
       else expense += t.amount
     }
     return { account, balance: accountBalance(account, txs, todayKey), expense, income, count }
