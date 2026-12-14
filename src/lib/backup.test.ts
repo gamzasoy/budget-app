@@ -100,4 +100,11 @@ describe('validateBackup', () => {
       expect(() => validateBackup(d)).toThrow('즐겨찾기 1번')
     }
   })
+  it('결제수단 잔액 정보는 그대로, 이상하면 버린다', () => {
+    const d = valid()
+    d.accounts = [{ id: 1, name: '통장', order: 0, baseBalance: -3000, baseDate: '2026-12-01', baseSetAt: 5 } as never]
+    expect(validateBackup(d).accounts[0]).toEqual({ id: 1, name: '통장', order: 0, baseBalance: -3000, baseDate: '2026-12-01', baseSetAt: 5 })
+    d.accounts = [{ id: 1, name: '통장', order: 0, baseBalance: 1.5, baseDate: '2026-12-01' } as never]
+    expect(validateBackup(d).accounts[0]).toEqual({ id: 1, name: '통장', order: 0 })
+  })
 })

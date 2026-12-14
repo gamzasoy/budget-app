@@ -1,6 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
+import { AccountSheet } from '../components/AccountSheet'
 import { BudgetEditor } from '../components/BudgetEditor'
+import { TransferSheet } from '../components/TransferSheet'
+import { useAccountSummaries } from '../db/accounts'
+import { accountIcon } from '../lib/accounts'
 import { CategoryEditor } from '../components/CategoryEditor'
 import { RecurringSection } from '../components/RecurringSection'
 import { TemplateSection } from '../components/TemplateSection'
@@ -25,7 +29,7 @@ export function SettingsPage({ onToast }: { onToast: (message: string) => void }
           <RecurringSection onToast={onToast} />
           <TemplateSection />
           <BackupSection onToast={onToast} />
-          <AccountSection />
+          <AccountSection onToast={onToast} />
         </div>
         <CategorySection />
       </div>
@@ -266,8 +270,13 @@ function CategorySection() {
   )
 }
 
-function AccountSection() {
+function AccountSection({ onToast }: { onToast: (message: string) => void }) {
   const accounts = useAccounts()
+  const month = currentMonth()
+  const summaries = useAccountSummaries(month)
+  const [openId, setOpenId] = useState<number | null>(null)
+  const [transferFrom, setTransferFrom] = useState<number | null>(null)
+  const open = summaries?.find((s) => s.account.id === openId)
 
   async function add() {
     const name = prompt('결제수단 이름 (예: 신한카드)')?.trim()
@@ -302,7 +311,23 @@ function AccountSection() {
             key={a.id}
             className={`flex items-center gap-2 px-4 py-3 ${i > 0 ? 'border-t border-rose-50' : ''}`}
           >
-            <span className="flex-1">{a.name}</span>
+            <button
+              type="button"
+              onClick={() => setOpenId(a.id)}
+              aria-label={`${a.name} 잔액`}
+              className="press flex min-w-0 flex-1 items-center gap-2 text-left"
+            >
+              <span>{accountIcon(a.name)}</span>
+              <span className="min-w-0">
+                <span className="block truncate">{a.name}</span>
+                <span className="block text-xs text-ink-soft">
+                  {(() => {
+                    const b = summaries?.find((x) => x.account.id === a.id)?.balance
+                    return b == null ? '잔액 관리 안 함 ›' : `잔액 ${formatWon(b)} ›`
+                  })()}
+                </span>
+              </span>
+            </button>
             <button type="button" onClick={() => rename(a.id, a.name)} className="press px-2 font-cute text-sm text-ink-soft">
               이름 변경
             </button>
@@ -319,6 +344,27 @@ function AccountSection() {
       >
         + 결제수단 추가
       </button>
+      {open && (
+        <AccountSheet
+          key={open.account.id}
+          summary={open}
+          month={month}
+          onClose={() => setOpenId(null)}
+          onTransfer={() => {
+            setOpenId(null)
+            setTransferFrom(open.account.id)
+          }}
+          onToast={onToast}
+        />
+      )}
+      {transferFrom !== null && summaries && (
+        <TransferSheet
+          summaries={summaries}
+          initialFrom={transferFrom}
+          onClose={() => setTransferFrom(null)}
+          onToast={onToast}
+        />
+      )}
     </Card>
   )
 }

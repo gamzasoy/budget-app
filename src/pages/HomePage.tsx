@@ -4,6 +4,7 @@ import { BudgetCard } from '../components/BudgetCard'
 import { BudgetEditor } from '../components/BudgetEditor'
 import { UpcomingCard } from '../components/UpcomingCard'
 import { QuickBar } from '../components/QuickBar'
+import { WalletCard } from '../components/WalletCard'
 import type { ToastData } from '../components/Toast'
 import type { Preset } from '../lib/templates'
 import { exportBackup, LAST_BACKUP_KEY } from '../db/backupIo'
@@ -103,6 +104,8 @@ export function HomePage({
         <QuickBar onOpen={onOpenPreset} onToast={onToast} onManage={onManageRecurring} />
 
         <BudgetCard month={month} transactions={txs} onEdit={() => setEditingBudget(true)} />
+
+        <WalletCard month={month} onToast={(message) => onToast({ message })} />
 
         {month === currentMonth() && <UpcomingCard onManage={onManageRecurring} />}
 

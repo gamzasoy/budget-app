@@ -27,6 +27,14 @@ export interface Account {
   id: number
   name: string
   order: number
+  /**
+   * 잔액 관리. baseDate가 있으면 잔액을 보여준다.
+   * 잔액 = baseBalance + (기준 이후 거래의 수입 - 지출).
+   * 기준 이후: 날짜가 baseDate보다 늦거나, 같은 날 baseSetAt 이후에 적은 거래.
+   */
+  baseBalance?: number
+  baseDate?: string
+  baseSetAt?: number
 }
 
 export interface Meta {

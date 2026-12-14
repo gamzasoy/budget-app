@@ -36,7 +36,8 @@
 Transaction  id, date(YYYY-MM-DD), amount(원 단위 정수), type(expense|income),
              categoryId, accountId, memo, createdAt
 Category     id, name, type, icon(이모지), color, order, hidden
-Account      id, name, order
+Account      id, name, order, baseBalance?, baseDate?, baseSetAt?
+             → 잔액 = 맞춘 잔액 + 그 뒤 거래 (옮기기는 기준 잔액만 바꿈)
 Meta         key, value   (lastBackupAt 등)
 Budget       id, categoryId(0=전체), fromMonth(YYYY-MM), amount(0=없음)
              → 정한 달부터 다음 설정 전까지 계속 적용
@@ -88,7 +89,7 @@ Template     id, name, type, amount(0=그때그때 입력), categoryId, accountI
   - 홈에 이번 달 남은 고정지출, 백업 v3에 포함
 - [x] 자주 쓰는 거래 즐겨찾기 (홈 한 번에 적기 + 되돌리기, 입력창 칩, 자주 쓴 거래 추천)
 - [x] 최근 메모 자동완성 (초성 검색, 카테고리·금액 같이 채우기)
-- [ ] 결제수단별 잔액
+- [x] 결제수단별 잔액 (홈 내 지갑, 잔액 맞추기, 결제수단끼리 옮기기)
 - [x] CSV 내보내기 (설정에서 전체, 검색 결과만 골라서)
 - [ ] 앱 잠금(PIN), 다크 모드
 

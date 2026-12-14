@@ -107,6 +107,9 @@ export function validateBackup(data: unknown): BackupFile {
     })),
     accounts: accounts.map((a, i) => ({
       id: a.id, name: a.name, order: isInt(a.order) ? a.order : i,
+      ...(isStr(a.baseDate) && DATE_RE.test(a.baseDate) && isInt(a.baseBalance)
+        ? { baseBalance: a.baseBalance, baseDate: a.baseDate, baseSetAt: isInt(a.baseSetAt) ? a.baseSetAt : 0 }
+        : {}),
     })),
     transactions: transactions.map((t) => ({
       id: t.id, date: t.date, amount: t.amount, type: t.type,
