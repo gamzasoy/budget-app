@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts'
 import { MonthNav } from '../components/MonthNav'
+import { useMonthBudgets } from '../db/budgets'
 import { useCategoryMap, useMonthTransactions } from '../db/hooks'
 import type { TxType } from '../db/types'
 import { formatWon } from '../lib/money'
@@ -15,6 +16,7 @@ export function StatsPage({ month, onMonthChange }: Props) {
   const txs = useMonthTransactions(month)
   const catMap = useCategoryMap()
   const [type, setType] = useState<TxType>('expense')
+  const budgets = useMonthBudgets(month)
 
   const shares = byCategory(txs, type)
   const totals = summarize(txs)
@@ -112,6 +114,16 @@ export function StatsPage({ month, onMonthChange }: Props) {
                       {Math.round(d.ratio * 100)}%
                     </span>
                   </div>
+                  {type === 'expense' && budgets.has(d.categoryId) && (
+                    <p
+                      className={`mt-1 font-cute text-[11px] ${
+                        d.total > budgets.get(d.categoryId)! ? 'text-rose-500' : 'text-ink-soft'
+                      }`}
+                    >
+                      🎯 예산 {formatWon(budgets.get(d.categoryId)!)}의{' '}
+                      {Math.round((d.total / budgets.get(d.categoryId)!) * 100)}%
+                    </p>
+                  )}
                 </div>
               </div>
             ))}

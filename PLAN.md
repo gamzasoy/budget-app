@@ -38,6 +38,8 @@ Transaction  id, date(YYYY-MM-DD), amount(원 단위 정수), type(expense|incom
 Category     id, name, type, icon(이모지), color, order, hidden
 Account      id, name, order
 Meta         key, value   (lastBackupAt 등)
+Budget       id, categoryId(0=전체), fromMonth(YYYY-MM), amount(0=없음)
+             → 정한 달부터 다음 설정 전까지 계속 적용
 ```
 
 ## 로드맵
@@ -56,7 +58,10 @@ Meta         key, value   (lastBackupAt 등)
 - [x] 폴드8 커버/펼친 화면 대응, 귀여운 디자인
 
 ### 2단계: 분석
-- [ ] 월 예산 설정, 진행률 바, 초과 경고 (전체 + 카테고리별)
+- [x] 월 예산 (전체 + 카테고리별). 한 번 정하면 다음 달에도 이어지고, 바꾸면 그 달부터 적용
+  - 홈: 진행률 바, 오늘 위치 표시, 하루에 쓸 수 있는 돈, 카테고리별 바
+  - 거래 저장 때 예산의 80%·100%를 새로 넘으면 알림
+  - 통계 탭 카테고리에 예산 대비 % 표시, 백업 파일(v2)에 예산 포함
 - [ ] 월별 추이 막대 그래프 (최근 6개월)
 - [ ] 달력 화면 (날짜별 지출 합계)
 - [ ] 기간 지정 검색

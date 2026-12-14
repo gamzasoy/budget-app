@@ -1,12 +1,13 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { DEFAULT_ACCOUNTS, DEFAULT_CATEGORIES } from './defaults'
-import type { Account, Category, Meta, Transaction } from './types'
+import type { Account, Budget, Category, Meta, Transaction } from './types'
 
 export const db = new Dexie('budget-app') as Dexie & {
   transactions: EntityTable<Transaction, 'id'>
   categories: EntityTable<Category, 'id'>
   accounts: EntityTable<Account, 'id'>
   meta: EntityTable<Meta, 'key'>
+  budgets: EntityTable<Budget, 'id'>
 }
 
 db.version(1).stores({
@@ -14,6 +15,11 @@ db.version(1).stores({
   categories: '++id, type, order',
   accounts: '++id, order',
   meta: 'key',
+})
+
+// v2: 월 예산
+db.version(2).stores({
+  budgets: '++id, categoryId, fromMonth, [categoryId+fromMonth]',
 })
 
 // 처음 DB가 만들어질 때 기본 카테고리/결제수단을 넣는다.

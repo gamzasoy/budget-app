@@ -4,13 +4,14 @@ import { db, setMeta } from './db'
 export const LAST_BACKUP_KEY = 'lastBackupAt'
 
 export async function buildBackup(): Promise<BackupFile> {
-  return db.transaction('r', db.categories, db.accounts, db.transactions, async () => ({
+  return db.transaction('r', [db.categories, db.accounts, db.transactions, db.budgets], async () => ({
     app: BACKUP_APP,
     version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
     categories: await db.categories.toArray(),
     accounts: await db.accounts.toArray(),
     transactions: await db.transactions.toArray(),
+    budgets: await db.budgets.toArray(),
   }))
 }
 
@@ -56,11 +57,12 @@ export async function importBackup(file: File): Promise<number> {
     throw new Error('JSON 파일을 읽을 수 없어요.')
   }
   const data = validateBackup(parsed)
-  await db.transaction('rw', db.categories, db.accounts, db.transactions, async () => {
-    await Promise.all([db.categories.clear(), db.accounts.clear(), db.transactions.clear()])
+  await db.transaction('rw', [db.categories, db.accounts, db.transactions, db.budgets], async () => {
+    await Promise.all([db.categories.clear(), db.accounts.clear(), db.transactions.clear(), db.budgets.clear()])
     await db.categories.bulkAdd(data.categories)
     await db.accounts.bulkAdd(data.accounts)
     await db.transactions.bulkAdd(data.transactions)
+    await db.budgets.bulkAdd(data.budgets)
   })
   return data.transactions.length
 }

@@ -1,6 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
+import { BudgetEditor } from '../components/BudgetEditor'
 import { CategoryEditor } from '../components/CategoryEditor'
+import { useMonthBudgets } from '../db/budgets'
+import { TOTAL_BUDGET } from '../lib/budget'
+import { currentMonth, formatMonth } from '../lib/date'
+import { formatWon } from '../lib/money'
 import { exportBackup, importBackup, LAST_BACKUP_KEY } from '../db/backupIo'
 import { db, getMeta } from '../db/db'
 import { useAccounts, useCategories } from '../db/hooks'
@@ -14,6 +19,7 @@ export function SettingsPage() {
       </h1>
       <div className="space-y-5 wide:grid wide:grid-cols-2 wide:items-start wide:gap-6 wide:space-y-0">
         <div className="space-y-5">
+          <BudgetSection />
           <BackupSection />
           <AccountSection />
         </div>
@@ -32,6 +38,36 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
       <h2 className="mb-2 px-1 font-cute text-ink-soft">{title}</h2>
       <div className="overflow-hidden rounded-[28px] bg-white shadow-soft">{children}</div>
     </section>
+  )
+}
+
+function BudgetSection() {
+  const month = currentMonth()
+  const budgets = useMonthBudgets(month)
+  const [open, setOpen] = useState(false)
+  const total = budgets.get(TOTAL_BUDGET)
+  const catCount = [...budgets.keys()].filter((k) => k !== TOTAL_BUDGET).length
+
+  return (
+    <Card title="🎯 예산">
+      <div className="flex items-center gap-3 p-4">
+        <div className="flex-1 text-sm text-ink-soft">
+          <p>
+            {formatMonth(month)} 전체 예산:{' '}
+            <span className="font-cute text-ink">{total ? formatWon(total) : '없음'}</span>
+          </p>
+          <p>카테고리 예산 {catCount}개</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="press rounded-2xl bg-rose-400 px-4 py-2.5 font-cute text-white shadow-cute"
+        >
+          예산 정하기
+        </button>
+      </div>
+      {open && <BudgetEditor month={month} onClose={() => setOpen(false)} />}
+    </Card>
   )
 }
 

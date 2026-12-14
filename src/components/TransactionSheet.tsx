@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { budgetAlert, snapshotSpending } from '../db/budgets'
 import { db } from '../db/db'
 import { useAccounts, useCategories } from '../db/hooks'
 import type { Transaction, TxType } from '../db/types'
-import { today } from '../lib/date'
+import { monthOf, today } from '../lib/date'
 import { formatNumber, parseAmount } from '../lib/money'
 
 const LAST_ACCOUNT_KEY = 'budget-app:lastAccountId'
@@ -11,9 +12,11 @@ interface Props {
   /** 수정할 거래. 없으면 새로 추가 */
   editing?: Transaction
   onClose: () => void
+  /** 예산 경계를 넘었을 때 알림 */
+  onAlert?: (message: string) => void
 }
 
-export function TransactionSheet({ editing, onClose }: Props) {
+export function TransactionSheet({ editing, onClose, onAlert }: Props) {
   const categories = useCategories()
   const accounts = useAccounts()
 
@@ -60,13 +63,17 @@ export function TransactionSheet({ editing, onClose }: Props) {
       date,
       memo: memo.trim(),
     }
+    const month = monthOf(date)
+    const before = type === 'expense' ? await snapshotSpending(month) : null
     if (editing) {
       await db.transactions.update(editing.id, data)
     } else {
       await db.transactions.add({ ...data, createdAt: Date.now() })
     }
     localStorage.setItem(LAST_ACCOUNT_KEY, String(selectedAcc.id))
+    const alertMsg = before ? await budgetAlert(month, before, selectedCat.id, selectedCat.name) : null
     onClose()
+    if (alertMsg) onAlert?.(alertMsg)
   }
 
   async function remove() {

@@ -1,7 +1,7 @@
-import type { Account, Category, Transaction } from '../db/types'
+import type { Account, Budget, Category, Transaction } from '../db/types'
 
 export const BACKUP_APP = 'budget-app'
-export const BACKUP_VERSION = 1
+export const BACKUP_VERSION = 2
 
 export interface BackupFile {
   app: typeof BACKUP_APP
@@ -10,6 +10,7 @@ export interface BackupFile {
   categories: Category[]
   accounts: Account[]
   transactions: Transaction[]
+  budgets: Budget[]
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
@@ -19,6 +20,7 @@ const isInt = (v: unknown): v is number => Number.isInteger(v)
 const isStr = (v: unknown): v is string => typeof v === 'string'
 const isType = (v: unknown) => v === 'income' || v === 'expense'
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+const MONTH_RE = /^\d{4}-\d{2}$/
 
 /**
  * 백업 JSON을 검사한다. 잘못된 곳이 있으면 이유를 담은 Error를 던진다.
@@ -58,6 +60,16 @@ export function validateBackup(data: unknown): BackupFile {
     if (!ok) throw new Error(`거래 ${i + 1}번 항목이 올바르지 않아요.`)
   })
 
+  // v1 백업에는 예산이 없다.
+  const budgets = data.budgets ?? []
+  if (!Array.isArray(budgets)) throw new Error('백업 파일 구조가 올바르지 않아요.')
+  budgets.forEach((b, i) => {
+    const ok =
+      isObj(b) && isInt(b.id) && isInt(b.categoryId) && (b.categoryId === 0 || catIds.has(b.categoryId)) &&
+      isStr(b.fromMonth) && MONTH_RE.test(b.fromMonth) && isInt(b.amount) && b.amount >= 0
+    if (!ok) throw new Error(`예산 ${i + 1}번 항목이 올바르지 않아요.`)
+  })
+
   return {
     app: BACKUP_APP,
     version: data.version,
@@ -76,6 +88,7 @@ export function validateBackup(data: unknown): BackupFile {
       memo: isStr(t.memo) ? t.memo : '',
       createdAt: isInt(t.createdAt) ? t.createdAt : 0,
     })),
+    budgets: budgets.map((b) => ({ id: b.id, categoryId: b.categoryId, fromMonth: b.fromMonth, amount: b.amount })),
   }
 }
 

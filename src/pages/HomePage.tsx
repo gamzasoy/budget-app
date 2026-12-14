@@ -1,11 +1,16 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { BudgetCard } from '../components/BudgetCard'
+import { BudgetEditor } from '../components/BudgetEditor'
 import { exportBackup, LAST_BACKUP_KEY } from '../db/backupIo'
 import { db, getMeta } from '../db/db'
 import { useMonthTransactions } from '../db/hooks'
 import type { Transaction } from '../db/types'
 import { DayList } from '../components/DayList'
 import { MonthNav } from '../components/MonthNav'
-import { daysBetween } from '../lib/date'
+import { useMonthBudgets } from '../db/budgets'
+import { budgetStatus, TOTAL_BUDGET } from '../lib/budget'
+import { daysBetween, today } from '../lib/date'
 import { formatWon } from '../lib/money'
 import { summarize, type Totals } from '../lib/summary'
 
@@ -18,8 +23,15 @@ interface Props {
   onSeeAll: () => void
 }
 
-/** 수입 대비 지출에 따라 돼지가 한마디 */
-function piggySays({ income, expense }: Totals): { face: string; text: string } {
+/** 예산이 있으면 예산 기준, 없으면 수입 대비 지출에 따라 돼지가 한마디 */
+function piggySays({ income, expense }: Totals, month: string, budget?: number): { face: string; text: string } {
+  if (budget) {
+    const s = budgetStatus(expense, budget, month, today())
+    if (s.level === 'over') return { face: '🐖', text: '예산을 넘었어요… 🥲' }
+    if (s.level === 'warn') return { face: '🐽', text: '예산이 얼마 안 남았어요!' }
+    if (s.timeRatio > 0 && s.ratio > s.timeRatio + 0.1) return { face: '🐽', text: '조금 빠르게 쓰고 있어요 🐾' }
+    return { face: '🐷', text: '예산 안에서 잘하고 있어요! ✨' }
+  }
   if (expense === 0 && income === 0) return { face: '🐷', text: '이번 달도 알뜰하게 시작해요!' }
   if (income === 0) return { face: '🐷', text: '오늘도 차곡차곡 적어볼까요?' }
   const r = expense / income
@@ -33,7 +45,8 @@ export function HomePage({ month, onMonthChange, onSelect, onSeeAll }: Props) {
   const txs = useMonthTransactions(month)
   const totals = summarize(txs)
   const { income, expense, balance } = totals
-  const piggy = piggySays(totals)
+  const piggy = piggySays(totals, month, useMonthBudgets(month).get(TOTAL_BUDGET))
+  const [editingBudget, setEditingBudget] = useState(false)
 
   // 백업 알림: 거래가 있는데 마지막 백업이 없거나 오래됐을 때
   const backupDays = useLiveQuery(async () => {
@@ -71,6 +84,8 @@ export function HomePage({ month, onMonthChange, onSelect, onSeeAll }: Props) {
             </div>
           </div>
         </section>
+
+        <BudgetCard month={month} transactions={txs} onEdit={() => setEditingBudget(true)} />
 
         {backupDays != null && backupDays >= BACKUP_REMIND_DAYS && (
           <section className="flex items-center gap-3 rounded-3xl border-2 border-dashed border-amber-200 bg-amber-50 p-3.5 text-sm">
@@ -114,6 +129,8 @@ export function HomePage({ month, onMonthChange, onSelect, onSeeAll }: Props) {
           <DayList transactions={txs} onSelect={onSelect} limit={10} />
         )}
       </section>
+
+      {editingBudget && <BudgetEditor month={month} onClose={() => setEditingBudget(false)} />}
     </div>
   )
 }

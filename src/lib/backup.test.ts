@@ -3,12 +3,16 @@ import { validateBackup } from './backup'
 
 const valid = () => ({
   app: 'budget-app',
-  version: 1,
+  version: 2,
   exportedAt: '2026-12-14T00:00:00.000Z',
   categories: [{ id: 1, name: '식비', type: 'expense', icon: '🍚', color: '#f97316', order: 0, hidden: false }],
   accounts: [{ id: 1, name: '카드', order: 0 }],
   transactions: [
     { id: 1, date: '2026-12-14', amount: 9000, type: 'expense', categoryId: 1, accountId: 1, memo: '점심', createdAt: 1 },
+  ],
+  budgets: [
+    { id: 1, categoryId: 0, fromMonth: '2026-12', amount: 500000 },
+    { id: 2, categoryId: 1, fromMonth: '2026-12', amount: 200000 },
   ],
 })
 
@@ -41,5 +45,18 @@ describe('validateBackup', () => {
     const d = valid()
     Object.assign(d.transactions[0], { evil: 'x' })
     expect(validateBackup(d).transactions[0]).not.toHaveProperty('evil')
+  })
+  it('예산이 없는 v1 백업도 읽는다', () => {
+    const d: Record<string, unknown> = { ...valid(), version: 1 }
+    delete d.budgets
+    expect(validateBackup(d).budgets).toEqual([])
+  })
+  it('없는 카테고리 예산이나 잘못된 월은 거부', () => {
+    const d = valid()
+    d.budgets[1].categoryId = 42
+    expect(() => validateBackup(d)).toThrow('예산 2번')
+    const e = valid()
+    e.budgets[0].fromMonth = '2026-12-01'
+    expect(() => validateBackup(e)).toThrow('예산 1번')
   })
 })

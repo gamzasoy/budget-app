@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { BottomNav, type Tab } from './components/BottomNav'
+import { Toast } from './components/Toast'
 import { TransactionSheet } from './components/TransactionSheet'
 import { requestPersistentStorage } from './db/db'
 import type { Transaction } from './db/types'
@@ -17,6 +18,8 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('home')
   const [month, setMonth] = useState(currentMonth())
   const [sheet, setSheet] = useState<Sheet>({ open: false })
+  const [toast, setToast] = useState<string | null>(null)
+  const closeToast = useCallback(() => setToast(null), [])
 
   useEffect(() => {
     requestPersistentStorage().catch(() => {})
@@ -47,7 +50,10 @@ export default function App() {
 
       <BottomNav tab={tab} onChange={changeTab} onAdd={openNew} />
 
-      {sheet.open && <TransactionSheet key={sheet.editing?.id ?? 'new'} editing={sheet.editing} onClose={closeSheet} />}
+      {sheet.open && (
+        <TransactionSheet key={sheet.editing?.id ?? 'new'} editing={sheet.editing} onClose={closeSheet} onAlert={setToast} />
+      )}
+      {toast && <Toast message={toast} onDone={closeToast} />}
     </div>
   )
 }
