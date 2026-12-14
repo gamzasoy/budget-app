@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { txType } from '../lib/txType'
 import { db } from '../db/db'
 import { COLOR_CHOICES } from '../db/defaults'
 import type { Category, TxType } from '../db/types'
@@ -63,7 +64,7 @@ export function CategoryEditor({ type, editing, nextOrder, onClose }: Props) {
         onClick={(e) => e.stopPropagation()}
       >
         <h3 className="font-cute text-xl">
-          {editing ? '카테고리 수정' : `${type === 'expense' ? '지출' : '수입'} 카테고리 추가`}
+          {editing ? '카테고리 수정' : `${txType(type).label} 카테고리 추가`}
         </h3>
         <div className="flex gap-2">
           <input

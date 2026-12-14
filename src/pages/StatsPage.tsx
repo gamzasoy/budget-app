@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { TX_TYPES, txType } from '../lib/txType'
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts'
 import { MonthNav } from '../components/MonthNav'
 import { TrendCard } from '../components/TrendCard'
@@ -21,8 +22,8 @@ export function StatsPage({ month, onMonthChange }: Props) {
 
   const shares = byCategory(txs, type)
   const totals = summarize(txs)
-  const total = type === 'expense' ? totals.expense : totals.income
-  const label = type === 'expense' ? '지출' : '수입'
+  const total = totals[type]
+  const label = txType(type).label
   const data = shares.map((s) => {
     const c = catMap.get(s.categoryId)
     return { ...s, name: c?.name ?? '분류 없음', icon: c?.icon ?? '❔', color: c?.color ?? '#94a3b8' }
@@ -35,16 +36,17 @@ export function StatsPage({ month, onMonthChange }: Props) {
           <MonthNav month={month} onChange={onMonthChange} />
         </div>
         <div className="flex rounded-full bg-card p-1 shadow-soft wide:w-72">
-          {(['expense', 'income'] as const).map((t) => (
+          {TX_TYPES.map((t) => (
             <button
-              key={t}
+              key={t.id}
               type="button"
-              onClick={() => setType(t)}
+              aria-pressed={type === t.id}
+              onClick={() => setType(t.id)}
               className={`press flex-1 rounded-full py-2 font-cute ${
-                type === t ? 'bg-rose-400 text-white' : 'text-ink-soft'
+                type === t.id ? `${t.button} text-white` : 'text-ink-soft'
               }`}
             >
-              {t === 'expense' ? '💸 지출' : '💰 수입'}
+              {t.icon} {t.label}
             </button>
           ))}
         </div>
@@ -82,7 +84,7 @@ export function StatsPage({ month, onMonthChange }: Props) {
               </ResponsiveContainer>
             </div>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-2xl">{type === 'expense' ? '🐷' : '🪙'}</span>
+              <span className="text-2xl">{type === 'income' ? '🪙' : '🐷'}</span>
               <span className="font-cute text-xs text-ink-soft">총 {label}</span>
               <span className="font-cute text-xl tabular-nums">{formatWon(total)}</span>
             </div>

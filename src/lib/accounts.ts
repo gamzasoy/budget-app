@@ -45,8 +45,9 @@ export function summarizeAccounts(
     for (const t of txs) {
       if (t.accountId !== account.id || !t.date.startsWith(month)) continue
       count++
-      if (t.type === 'expense') expense += t.amount
-      else income += t.amount
+      // 저축도 이 결제수단에서 나간 돈
+      if (t.type === 'income') income += t.amount
+      else expense += t.amount
     }
     return { account, balance: accountBalance(account, txs, todayKey), expense, income, count }
   })

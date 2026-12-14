@@ -1,6 +1,7 @@
 import type { Account, Category, Transaction } from '../db/types'
+import { txType } from './txType'
 
-export const CSV_HEADER = ['날짜', '구분', '카테고리', '메모', '지출', '수입', '결제수단', '고정지출']
+export const CSV_HEADER = ['날짜', '구분', '카테고리', '메모', '지출', '수입', '저축', '결제수단', '고정지출']
 
 /**
  * 셀 하나를 CSV 규칙대로 감싼다.
@@ -18,7 +19,7 @@ export function toCsv(rows: (string | number)[][]): string {
   return '﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n'
 }
 
-/** 거래를 날짜 오래된 순으로 CSV 행으로. 지출·수입은 칸을 나눠 엑셀에서 바로 합계를 낼 수 있게 */
+/** 거래를 날짜 오래된 순으로 CSV 행으로. 지출·수입·저축은 칸을 나눠 엑셀에서 바로 합계를 낼 수 있게 */
 export function transactionRows(
   txs: Transaction[],
   catMap: Map<number, Category>,
@@ -29,11 +30,12 @@ export function transactionRows(
     CSV_HEADER,
     ...sorted.map((t) => [
       t.date,
-      t.type === 'expense' ? '지출' : '수입',
+      txType(t.type).label,
       catMap.get(t.categoryId)?.name ?? '',
       t.memo,
       t.type === 'expense' ? t.amount : '',
       t.type === 'income' ? t.amount : '',
+      t.type === 'saving' ? t.amount : '',
       accMap.get(t.accountId)?.name ?? '',
       t.recurringId !== undefined ? 'O' : '',
     ]),

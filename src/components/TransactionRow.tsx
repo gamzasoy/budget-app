@@ -1,4 +1,5 @@
 import type { Account, Category, Transaction } from '../db/types'
+import { txType } from '../lib/txType'
 import { formatSigned } from '../lib/money'
 
 interface Props {
@@ -37,7 +38,7 @@ export function TransactionRow({ tx, category, account, onClick, dateLabel }: Pr
           {[dateLabel, tx.memo ? category?.name : null, account?.name].filter(Boolean).join(' · ')}
         </span>
       </span>
-      <span className={`shrink-0 font-cute text-lg tabular-nums ${tx.type === 'income' ? 'text-sky-500' : 'text-ink'}`}>
+      <span className={`shrink-0 font-cute text-lg tabular-nums ${txType(tx.type).text}`}>
         {formatSigned(tx.amount, tx.type)}
       </span>
     </button>

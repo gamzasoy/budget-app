@@ -31,6 +31,7 @@ export function DayList({ transactions, onSelect, limit, columns, fullDate }: Pr
             </span>
             <span className="space-x-2 tabular-nums">
               {g.income > 0 && <span className="text-sky-500">+{formatNumber(g.income)}</span>}
+              {g.saving > 0 && <span className="text-emerald-600">🐷{formatNumber(g.saving)}</span>}
               {g.expense > 0 && <span>-{formatNumber(g.expense)}</span>}
             </span>
           </header>

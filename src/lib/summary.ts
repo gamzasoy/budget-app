@@ -3,17 +3,15 @@ import type { Transaction, TxType } from '../db/types'
 export interface Totals {
   income: number
   expense: number
+  saving: number
+  /** 수입 - 지출 - 저축 (쓸 수 있게 남은 돈) */
   balance: number
 }
 
 export function summarize(txs: Transaction[]): Totals {
-  let income = 0
-  let expense = 0
-  for (const t of txs) {
-    if (t.type === 'income') income += t.amount
-    else expense += t.amount
-  }
-  return { income, expense, balance: income - expense }
+  const sum = { income: 0, expense: 0, saving: 0 }
+  for (const t of txs) sum[t.type] += t.amount
+  return { ...sum, balance: sum.income - sum.expense - sum.saving }
 }
 
 export interface DayGroup extends Totals {

@@ -47,6 +47,31 @@ db.version(5)
     await cats.add({ ...SAVING_CATEGORY, type: 'expense', order, hidden: false } as Category)
   })
 
+// v6: 저축을 지출에서 따로 뺀다. v5에서 넣은(또는 직접 만든) 지출 '저축' 카테고리와
+// 그 카테고리를 쓰는 거래·고정지출·즐겨찾기를 모두 '저축' 종류로 바꾼다.
+db.version(6)
+  .stores({})
+  .upgrade(async (tx) => {
+    const cats = tx.table<Category, number>('categories')
+    const targets = await cats
+      .where('type')
+      .equals('expense')
+      .filter((c) => c.name === SAVING_CATEGORY.name)
+      .toArray()
+    if (targets.length === 0) return
+    const ids = targets.map((c) => c.id)
+    for (const [i, c] of targets.entries()) await cats.update(c.id, { type: 'saving', order: i })
+    for (const name of ['transactions', 'recurrings', 'templates']) {
+      await tx
+        .table(name)
+        .where('categoryId')
+        .anyOf(ids)
+        .modify((row: { type: string }) => {
+          row.type = 'saving'
+        })
+    }
+  })
+
 // 처음 DB가 만들어질 때 기본 카테고리/결제수단을 넣는다.
 db.on('populate', async (tx) => {
   await tx.table('categories').bulkAdd(DEFAULT_CATEGORIES)

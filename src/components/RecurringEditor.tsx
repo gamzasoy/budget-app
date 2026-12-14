@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { txType } from '../lib/txType'
+import { TypeToggle } from './TypeToggle'
 import { useAccounts, useCategories } from '../db/hooks'
 import { addRecurring, deleteRecurring, runRecurring, setPaused, updateRecurring } from '../db/recurring'
 import type { Recurring, TxType } from '../db/types'
@@ -96,23 +98,13 @@ export function RecurringEditor({ editing, onClose, onToast }: Props) {
       >
         <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-rose-200 wide:hidden" />
         <div className="flex items-center justify-between gap-2 px-4 pt-2.5">
-          <div className="flex rounded-full bg-card p-1 shadow-soft">
-            {(['expense', 'income'] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => {
-                  setType(t)
+          <TypeToggle
+            value={type}
+            onChange={(t) => {
+              setType(t)
                   setError('')
-                }}
-                className={`press rounded-full px-4 py-1.5 font-cute ${
-                  type === t ? (t === 'expense' ? 'bg-rose-400 text-white' : 'bg-sky-400 text-white') : 'text-ink-soft'
-                }`}
-              >
-                {t === 'expense' ? '💸 고정지출' : '💰 고정수입'}
-              </button>
-            ))}
-          </div>
+            }} prefix="고정"
+          />
           <button
             type="button"
             onClick={onClose}
@@ -130,7 +122,7 @@ export function RecurringEditor({ editing, onClose, onToast }: Props) {
                 aria-label="이름"
                 value={memo}
                 maxLength={30}
-                placeholder={type === 'expense' ? '이름 (예: 넷플릭스, 월세)' : '이름 (예: 월급)'}
+                placeholder={type === 'expense' ? '이름 (예: 넷플릭스, 월세)' : type === 'income' ? '이름 (예: 월급)' : '이름 (예: 청년적금)'}
                 autoComplete="off"
                 onFocus={() => setMemoOpen(true)}
                 onBlur={() => setMemoOpen(false)}
@@ -152,7 +144,7 @@ export function RecurringEditor({ editing, onClose, onToast }: Props) {
                     setError('')
                   }}
                   className={`w-full min-w-0 bg-transparent text-right font-cute text-3xl tabular-nums outline-none placeholder:text-rose-200 ${
-                    type === 'income' ? 'text-sky-500' : 'text-ink'
+                    txType(type).text
                   }`}
                 />
                 <span className="font-cute text-lg text-ink-soft">원</span>
@@ -291,7 +283,7 @@ export function RecurringEditor({ editing, onClose, onToast }: Props) {
             onClick={save}
             disabled={busy}
             className={`press flex-1 rounded-2xl py-3.5 font-cute text-lg text-white shadow-cute disabled:opacity-60 ${
-              type === 'income' ? 'bg-sky-400 active:bg-sky-500' : 'bg-rose-400 active:bg-rose-500'
+              txType(type).button
             }`}
           >
             {editing ? '고쳤어요!' : '등록할래요!'}

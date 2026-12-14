@@ -1,3 +1,5 @@
+import type { TxType } from '../db/types'
+
 /** 금액은 항상 원 단위 정수로 다룬다. */
 
 export const MAX_AMOUNT = 999_999_999_999
@@ -20,7 +22,7 @@ export function formatWon(n: number): string {
   return `${formatNumber(n)}원`
 }
 
-/** 부호가 붙은 금액. 지출은 -, 수입은 + */
-export function formatSigned(n: number, type: 'income' | 'expense'): string {
-  return `${type === 'income' ? '+' : '-'}${formatNumber(n)}`
+/** 부호가 붙은 금액. 지출은 -, 수입은 +, 저축은 부호 없이 */
+export function formatSigned(n: number, type: TxType): string {
+  return `${type === 'income' ? '+' : type === 'expense' ? '-' : ''}${formatNumber(n)}`
 }

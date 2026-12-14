@@ -92,7 +92,7 @@ export function CalendarView({ month, transactions, onSelect, onAdd }: Props) {
                     onClick={() => setPicked(d)}
                     aria-label={`${formatDay(d)}${t?.expense ? ` 지출 ${formatWon(t.expense)}` : ''}${
                       t?.income ? ` 수입 ${formatWon(t.income)}` : ''
-                    }`}
+                    }${t?.saving ? ` 저축 ${formatWon(t.saving)}` : ''}`}
                     aria-pressed={isSel}
                     className={`press relative flex h-14 flex-col items-center rounded-2xl pt-1 short:h-12 wide:h-16 ${heatClass(
                       t?.expense ?? 0,
@@ -141,6 +141,7 @@ export function CalendarView({ month, transactions, onSelect, onAdd }: Props) {
                 <p className="space-x-2 text-xs tabular-nums text-ink-soft">
                   {dayTotal?.income ? <span className="text-sky-500">+{formatNumber(dayTotal.income)}</span> : null}
                   {dayTotal?.expense ? <span>-{formatNumber(dayTotal.expense)}</span> : null}
+                  {dayTotal?.saving ? <span className="text-emerald-600">🐷{formatNumber(dayTotal.saving)}</span> : null}
                   {!dayTotal && <span>기록 없음</span>}
                 </p>
               </div>

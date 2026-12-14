@@ -21,15 +21,15 @@ export function calendarWeeks(month: string): (string | null)[][] {
 export interface DayTotal {
   income: number
   expense: number
+  saving: number
   count: number
 }
 
 export function dailyTotals(txs: Transaction[]): Map<string, DayTotal> {
   const map = new Map<string, DayTotal>()
   for (const t of txs) {
-    const cur = map.get(t.date) ?? { income: 0, expense: 0, count: 0 }
-    if (t.type === 'income') cur.income += t.amount
-    else cur.expense += t.amount
+    const cur = map.get(t.date) ?? { income: 0, expense: 0, saving: 0, count: 0 }
+    cur[t.type] += t.amount
     cur.count += 1
     map.set(t.date, cur)
   }

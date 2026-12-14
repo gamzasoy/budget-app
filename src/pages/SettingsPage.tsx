@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { TX_TYPES } from '../lib/txType'
 import { useEffect, useRef, useState } from 'react'
 import { AccountSheet } from '../components/AccountSheet'
 import { BudgetEditor } from '../components/BudgetEditor'
@@ -320,14 +321,15 @@ function CategorySection() {
   return (
     <Card title="🍭 카테고리">
       <div className="flex gap-2 p-3">
-        {(['expense', 'income'] as const).map((t) => (
+        {TX_TYPES.map((t) => (
           <button
-            key={t}
+            key={t.id}
             type="button"
-            onClick={() => setType(t)}
-            className={`press rounded-full px-3.5 py-1 font-cute text-sm ${type === t ? 'bg-rose-400 text-white' : 'bg-rose-50 text-ink-soft'}`}
+            aria-pressed={type === t.id}
+            onClick={() => setType(t.id)}
+            className={`press rounded-full px-3.5 py-1 font-cute text-sm ${type === t.id ? 'bg-rose-400 text-white' : 'bg-rose-50 text-ink-soft'}`}
           >
-            {t === 'expense' ? '지출' : '수입'}
+            {t.label}
           </button>
         ))}
       </div>

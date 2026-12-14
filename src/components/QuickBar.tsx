@@ -65,7 +65,7 @@ export function QuickBar({ onOpen, onToast, onManage }: Props) {
                   {presetLabel(t, catMap)}
                 </span>
                 <span
-                  className={`font-cute text-[11px] tabular-nums ${t.type === 'income' ? 'text-sky-600' : 'text-ink-soft'}`}
+                  className={`font-cute text-[11px] tabular-nums ${t.type === 'income' ? 'text-sky-600' : t.type === 'saving' ? 'text-emerald-600' : 'text-ink-soft'}`}
                 >
                   {t.amount ? formatNumber(t.amount) : '금액 입력'}
                 </span>

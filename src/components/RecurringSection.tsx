@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { txType } from '../lib/txType'
 import { useAccountMap, useCategoryMap } from '../db/hooks'
 import { useRecurrings } from '../db/recurring'
 import type { Recurring } from '../db/types'
@@ -22,6 +23,7 @@ export function RecurringSection({ onToast }: Props) {
   const active = (rules ?? []).filter((r) => !r.paused)
   const monthlyExpense = active.filter((r) => r.type === 'expense').reduce((s, r) => s + r.amount, 0)
   const monthlyIncome = active.filter((r) => r.type === 'income').reduce((s, r) => s + r.amount, 0)
+  const monthlySaving = active.filter((r) => r.type === 'saving').reduce((s, r) => s + r.amount, 0)
   const sorted = [...(rules ?? [])].sort((a, b) => Number(a.paused) - Number(b.paused) || a.day - b.day)
 
   return (
@@ -33,6 +35,7 @@ export function RecurringSection({ onToast }: Props) {
             <span>
               매달 <span className="font-cute text-ink">{formatWon(monthlyExpense)}</span> 나가요
             </span>
+            {monthlySaving > 0 && <span className="text-emerald-600">· 저축 {formatWon(monthlySaving)}</span>}
             {monthlyIncome > 0 && <span className="text-sky-600">· 들어오는 돈 {formatWon(monthlyIncome)}</span>}
           </p>
         )}
@@ -64,7 +67,7 @@ export function RecurringSection({ onToast }: Props) {
                     </span>
                   </span>
                   <span
-                    className={`shrink-0 font-cute tabular-nums ${r.type === 'income' ? 'text-sky-500' : 'text-ink'}`}
+                    className={`shrink-0 font-cute tabular-nums ${txType(r.type).text}`}
                   >
                     {formatWon(r.amount)}
                   </span>
@@ -75,7 +78,7 @@ export function RecurringSection({ onToast }: Props) {
         </ul>
         {sorted.length === 0 && (
           <p className="px-4 pb-2 text-center text-sm text-ink-soft">
-            월세, 통신비, 구독료처럼 매달 나가는 돈을 등록하면 그 날 자동으로 적어 줘요 🐷
+            월세, 통신비, 구독료, 적금처럼 매달 나가는 돈을 등록하면 그 날 자동으로 적어 줘요 🐷
           </p>
         )}
         <button
