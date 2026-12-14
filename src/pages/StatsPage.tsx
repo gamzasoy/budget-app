@@ -19,6 +19,7 @@ export function StatsPage({ month, onMonthChange }: Props) {
   const shares = byCategory(txs, type)
   const totals = summarize(txs)
   const total = type === 'expense' ? totals.expense : totals.income
+  const label = type === 'expense' ? '지출' : '수입'
   const data = shares.map((s) => {
     const c = catMap.get(s.categoryId)
     return { ...s, name: c?.name ?? '분류 없음', icon: c?.icon ?? '❔', color: c?.color ?? '#94a3b8' }
@@ -26,38 +27,45 @@ export function StatsPage({ month, onMonthChange }: Props) {
 
   return (
     <div className="space-y-4">
-      <MonthNav month={month} onChange={onMonthChange} />
-
-      <div className="flex rounded-full bg-white p-1 text-sm font-semibold">
-        {(['expense', 'income'] as const).map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setType(t)}
-            className={`flex-1 rounded-full py-2 ${type === t ? 'bg-slate-900 text-white' : 'text-slate-500'}`}
-          >
-            {t === 'expense' ? '지출' : '수입'}
-          </button>
-        ))}
+      <div className="space-y-3 wide:flex wide:items-center wide:gap-6 wide:space-y-0">
+        <div className="wide:w-72 wide:shrink-0">
+          <MonthNav month={month} onChange={onMonthChange} />
+        </div>
+        <div className="flex rounded-full bg-white p-1 shadow-soft wide:w-72">
+          {(['expense', 'income'] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setType(t)}
+              className={`press flex-1 rounded-full py-2 font-cute ${
+                type === t ? 'bg-rose-400 text-white' : 'text-ink-soft'
+              }`}
+            >
+              {t === 'expense' ? '💸 지출' : '💰 수입'}
+            </button>
+          ))}
+        </div>
       </div>
 
       {data.length === 0 ? (
-        <div className="rounded-2xl bg-white p-8 text-center text-sm text-slate-500">
-          이 달의 {type === 'expense' ? '지출' : '수입'} 내역이 없어요.
+        <div className="rounded-3xl bg-white p-8 text-center shadow-soft">
+          <p className="text-4xl">📊🐷</p>
+          <p className="mt-2 font-cute text-ink-soft">이 달의 {label} 내역이 없어요</p>
         </div>
       ) : (
-        <>
-          <section className="relative rounded-3xl bg-white p-4">
-            <div className="h-56">
+        <div className="space-y-4 wide:grid wide:grid-cols-2 wide:items-start wide:gap-6 wide:space-y-0">
+          <section className="relative rounded-[28px] bg-white p-4 shadow-soft">
+            <div className="h-56 short:h-48 wide:h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={data}
                     dataKey="total"
                     nameKey="name"
-                    innerRadius="62%"
+                    innerRadius="60%"
                     outerRadius="95%"
-                    paddingAngle={data.length > 1 ? 2 : 0}
+                    paddingAngle={data.length > 1 ? 3 : 0}
+                    cornerRadius={8}
                     stroke="none"
                     isAnimationActive={false}
                   >
@@ -69,31 +77,38 @@ export function StatsPage({ month, onMonthChange }: Props) {
               </ResponsiveContainer>
             </div>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-xs text-slate-500">총 {type === 'expense' ? '지출' : '수입'}</span>
-              <span className="text-lg font-bold tabular-nums">{formatWon(total)}</span>
+              <span className="text-2xl">{type === 'expense' ? '🐷' : '🪙'}</span>
+              <span className="font-cute text-xs text-ink-soft">총 {label}</span>
+              <span className="font-cute text-xl tabular-nums">{formatWon(total)}</span>
             </div>
           </section>
 
-          <section className="overflow-hidden rounded-2xl bg-white">
-            {data.map((d) => (
-              <div key={d.categoryId} className="flex items-center gap-3 px-4 py-3">
-                <span className="text-xl">{d.icon}</span>
+          <section className="rounded-[28px] bg-white p-2 shadow-soft">
+            {data.map((d, i) => (
+              <div key={d.categoryId} className="flex items-center gap-3 rounded-2xl px-2.5 py-2.5">
+                <span
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-xl"
+                  style={{ backgroundColor: `${d.color}26` }}
+                >
+                  {d.icon}
+                </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-medium">
+                    <span className="truncate font-medium">
+                      {i < 3 && <span className="mr-1">{['🥇', '🥈', '🥉'][i]}</span>}
                       {d.name}
-                      <span className="ml-1.5 text-xs text-slate-400">{d.count}건</span>
+                      <span className="ml-1.5 text-xs text-ink-soft">{d.count}건</span>
                     </span>
-                    <span className="font-semibold tabular-nums">{formatWon(d.total)}</span>
+                    <span className="shrink-0 font-cute tabular-nums">{formatWon(d.total)}</span>
                   </div>
                   <div className="mt-1.5 flex items-center gap-2">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-rose-50">
                       <div
                         className="h-full rounded-full"
-                        style={{ width: `${d.ratio * 100}%`, backgroundColor: d.color }}
+                        style={{ width: `${Math.max(d.ratio * 100, 3)}%`, backgroundColor: d.color }}
                       />
                     </div>
-                    <span className="w-10 text-right text-xs tabular-nums text-slate-500">
+                    <span className="w-9 text-right font-cute text-xs tabular-nums text-ink-soft">
                       {Math.round(d.ratio * 100)}%
                     </span>
                   </div>
@@ -101,7 +116,7 @@ export function StatsPage({ month, onMonthChange }: Props) {
               </div>
             ))}
           </section>
-        </>
+        </div>
       )}
     </div>
   )

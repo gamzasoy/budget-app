@@ -9,31 +9,26 @@ interface Props {
 }
 
 export function TransactionRow({ tx, category, account, onClick }: Props) {
+  const color = category?.color ?? '#94a3b8'
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-slate-50"
+      className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors active:bg-rose-50"
     >
       <span
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg"
-        style={{ backgroundColor: `${category?.color ?? '#64748b'}22` }}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-xl"
+        style={{ backgroundColor: `${color}26` }}
       >
         {category?.icon ?? '❔'}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium">
-          {tx.memo || category?.name || '분류 없음'}
-        </span>
-        <span className="block truncate text-xs text-slate-500">
+        <span className="block truncate font-medium">{tx.memo || category?.name || '분류 없음'}</span>
+        <span className="block truncate text-xs text-ink-soft">
           {[tx.memo ? category?.name : null, account?.name].filter(Boolean).join(' · ')}
         </span>
       </span>
-      <span
-        className={`shrink-0 font-semibold tabular-nums ${
-          tx.type === 'income' ? 'text-blue-600' : 'text-slate-900'
-        }`}
-      >
+      <span className={`shrink-0 font-cute text-lg tabular-nums ${tx.type === 'income' ? 'text-sky-500' : 'text-ink'}`}>
         {formatSigned(tx.amount, tx.type)}
       </span>
     </button>

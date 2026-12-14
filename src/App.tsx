@@ -32,30 +32,20 @@ export default function App() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh max-w-md px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
+    // 커버 화면: 한 단 / 펼친 화면(wide): 넓게 두 단
+    <div className="mx-auto min-h-dvh max-w-md px-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-32 wide:max-w-5xl wide:px-8 wide:pt-6">
       {tab === 'home' && (
         <HomePage month={month} onMonthChange={setMonth} onSelect={openEdit} onSeeAll={() => changeTab('history')} />
       )}
       {tab === 'history' && <HistoryPage month={month} onMonthChange={setMonth} onSelect={openEdit} />}
       {tab === 'stats' && (
-        <Suspense fallback={<p className="py-10 text-center text-sm text-slate-400">불러오는 중…</p>}>
+        <Suspense fallback={<p className="py-10 text-center font-cute text-ink-soft">🐷 불러오는 중…</p>}>
           <StatsPage month={month} onMonthChange={setMonth} />
         </Suspense>
       )}
       {tab === 'settings' && <SettingsPage />}
 
-      {tab !== 'settings' && (
-        <button
-          type="button"
-          aria-label="거래 추가"
-          onClick={openNew}
-          className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 z-30 flex h-14 w-14 translate-x-[calc(min(50vw,14rem)-4.5rem)] items-center justify-center rounded-full bg-blue-600 text-3xl text-white shadow-lg active:bg-blue-700"
-        >
-          +
-        </button>
-      )}
-
-      <BottomNav tab={tab} onChange={changeTab} />
+      <BottomNav tab={tab} onChange={changeTab} onAdd={openNew} />
 
       {sheet.open && <TransactionSheet key={sheet.editing?.id ?? 'new'} editing={sheet.editing} onClose={closeSheet} />}
     </div>

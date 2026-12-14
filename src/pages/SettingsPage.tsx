@@ -8,13 +8,19 @@ import type { Category, TxType } from '../db/types'
 
 export function SettingsPage() {
   return (
-    <div className="space-y-6">
-      <h1 className="text-lg font-bold">설정</h1>
-      <BackupSection />
-      <CategorySection />
-      <AccountSection />
-      <p className="pb-4 text-center text-xs text-slate-400">
-        모든 데이터는 이 기기의 브라우저에만 저장돼요.
+    <div className="space-y-5">
+      <h1 className="flex items-center gap-2 px-1 font-cute text-2xl">
+        <span>🎀</span> 설정
+      </h1>
+      <div className="space-y-5 wide:grid wide:grid-cols-2 wide:items-start wide:gap-6 wide:space-y-0">
+        <div className="space-y-5">
+          <BackupSection />
+          <AccountSection />
+        </div>
+        <CategorySection />
+      </div>
+      <p className="pb-4 text-center font-cute text-xs text-ink-soft">
+        🐷 모든 데이터는 이 기기의 브라우저에만 저장돼요
       </p>
     </div>
   )
@@ -23,8 +29,8 @@ export function SettingsPage() {
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="mb-2 px-1 text-sm font-semibold text-slate-500">{title}</h2>
-      <div className="overflow-hidden rounded-2xl bg-white">{children}</div>
+      <h2 className="mb-2 px-1 font-cute text-ink-soft">{title}</h2>
+      <div className="overflow-hidden rounded-[28px] bg-white shadow-soft">{children}</div>
     </section>
   )
 }
@@ -60,12 +66,12 @@ function BackupSection() {
   }
 
   return (
-    <Card title="백업">
-      <div className="space-y-1 px-4 pt-4 text-sm text-slate-600">
+    <Card title="💾 백업">
+      <div className="space-y-1 px-4 pt-4 text-sm text-ink-soft">
         <p>저장된 거래 {info?.count ?? 0}건</p>
         <p>
           마지막 백업:{' '}
-          {info?.last ? new Date(info.last).toLocaleString('ko-KR') : <span className="text-amber-600">없음</span>}
+          {info?.last ? new Date(info.last).toLocaleString('ko-KR') : <span className="text-amber-600">아직 없어요</span>}
         </p>
         {persisted === false && (
           <p className="text-xs text-amber-600">
@@ -74,13 +80,13 @@ function BackupSection() {
         )}
       </div>
       <div className="grid grid-cols-2 gap-2 p-4">
-        <button type="button" onClick={onExport} className="rounded-xl bg-blue-600 py-3 font-semibold text-white">
+        <button type="button" onClick={onExport} className="press rounded-2xl bg-rose-400 py-3 font-cute text-white shadow-cute">
           백업 파일 저장
         </button>
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="rounded-xl bg-slate-100 py-3 font-semibold"
+          className="press rounded-2xl bg-rose-50 py-3 font-cute text-rose-500"
         >
           백업에서 복원
         </button>
@@ -120,14 +126,14 @@ function CategorySection() {
   }
 
   return (
-    <Card title="카테고리">
+    <Card title="🍭 카테고리">
       <div className="flex gap-2 p-3">
         {(['expense', 'income'] as const).map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => setType(t)}
-            className={`rounded-full px-3 py-1 text-sm ${type === t ? 'bg-slate-900 text-white' : 'bg-slate-100'}`}
+            className={`press rounded-full px-3.5 py-1 font-cute text-sm ${type === t ? 'bg-rose-400 text-white' : 'bg-rose-50 text-ink-soft'}`}
           >
             {t === 'expense' ? '지출' : '수입'}
           </button>
@@ -135,22 +141,23 @@ function CategorySection() {
       </div>
       <ul>
         {list.map((c, i) => (
-          <li key={c.id} className="flex items-center gap-2 border-t border-slate-100 px-4 py-2">
+          <li key={c.id} className="flex items-center gap-2 border-t border-rose-50 px-4 py-2">
             <button
               type="button"
               onClick={() => setEditing(c)}
               className={`flex flex-1 items-center gap-3 py-1 text-left ${c.hidden ? 'opacity-40' : ''}`}
             >
-              <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: c.color }} />
-              <span className="text-xl">{c.icon}</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl text-xl" style={{ backgroundColor: `${c.color}26` }}>
+                {c.icon}
+              </span>
               <span>{c.name}</span>
-              {c.hidden && <span className="text-xs text-slate-500">(숨김)</span>}
+              {c.hidden && <span className="font-cute text-xs text-ink-soft">(숨김)</span>}
             </button>
             {c.hidden && (
               <button
                 type="button"
                 onClick={() => db.categories.update(c.id, { hidden: false })}
-                className="rounded-lg bg-slate-100 px-2 py-1 text-xs"
+                className="press rounded-full bg-rose-50 px-2.5 py-1 font-cute text-xs text-rose-500"
               >
                 보이기
               </button>
@@ -160,7 +167,7 @@ function CategorySection() {
               aria-label="위로"
               disabled={i === 0}
               onClick={() => move(i, -1)}
-              className="h-8 w-8 rounded-lg text-slate-500 disabled:opacity-20"
+              className="h-8 w-8 rounded-lg text-ink-soft disabled:opacity-20"
             >
               ↑
             </button>
@@ -169,7 +176,7 @@ function CategorySection() {
               aria-label="아래로"
               disabled={i === list.length - 1}
               onClick={() => move(i, 1)}
-              className="h-8 w-8 rounded-lg text-slate-500 disabled:opacity-20"
+              className="h-8 w-8 rounded-lg text-ink-soft disabled:opacity-20"
             >
               ↓
             </button>
@@ -179,7 +186,7 @@ function CategorySection() {
       <button
         type="button"
         onClick={() => setEditing('new')}
-        className="w-full border-t border-slate-100 py-3 text-sm font-semibold text-blue-600"
+        className="w-full border-t border-rose-50 py-3 font-cute text-rose-400"
       >
         + 카테고리 추가
       </button>
@@ -219,18 +226,18 @@ function AccountSection() {
   }
 
   return (
-    <Card title="결제수단">
+    <Card title="💳 결제수단">
       <ul>
         {accounts?.map((a, i) => (
           <li
             key={a.id}
-            className={`flex items-center gap-2 px-4 py-3 ${i > 0 ? 'border-t border-slate-100' : ''}`}
+            className={`flex items-center gap-2 px-4 py-3 ${i > 0 ? 'border-t border-rose-50' : ''}`}
           >
             <span className="flex-1">{a.name}</span>
-            <button type="button" onClick={() => rename(a.id, a.name)} className="px-2 text-sm text-slate-500">
+            <button type="button" onClick={() => rename(a.id, a.name)} className="press px-2 font-cute text-sm text-ink-soft">
               이름 변경
             </button>
-            <button type="button" onClick={() => remove(a.id, a.name)} className="px-2 text-sm text-red-500">
+            <button type="button" onClick={() => remove(a.id, a.name)} className="press px-2 font-cute text-sm text-rose-500">
               삭제
             </button>
           </li>
@@ -239,7 +246,7 @@ function AccountSection() {
       <button
         type="button"
         onClick={add}
-        className="w-full border-t border-slate-100 py-3 text-sm font-semibold text-blue-600"
+        className="w-full border-t border-rose-50 py-3 font-cute text-rose-400"
       >
         + 결제수단 추가
       </button>

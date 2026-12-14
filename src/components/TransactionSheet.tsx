@@ -77,16 +77,20 @@ export function TransactionSheet({ editing, onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-40 flex items-end justify-center bg-ink/30 backdrop-blur-[2px] wide:items-center wide:p-6"
+      onClick={onClose}
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={editing ? '거래 수정' : '거래 추가'}
-        className="flex max-h-[92dvh] w-full max-w-md flex-col rounded-t-3xl bg-white"
+        className="animate-pop flex max-h-[94dvh] w-full max-w-md flex-col rounded-t-[32px] bg-cream wide:max-h-[90dvh] wide:max-w-2xl wide:rounded-[32px]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 pt-4">
-          <div className="flex rounded-full bg-slate-100 p-1 text-sm font-semibold">
+        <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-rose-200 wide:hidden" />
+        <div className="flex items-center justify-between px-4 pt-2.5">
+          <div className="flex rounded-full bg-white p-1 shadow-soft">
             {(['expense', 'income'] as const).map((t) => (
               <button
                 key={t}
@@ -95,27 +99,28 @@ export function TransactionSheet({ editing, onClose }: Props) {
                   setType(t)
                   setError('')
                 }}
-                className={`rounded-full px-4 py-1.5 ${
-                  type === t
-                    ? t === 'expense'
-                      ? 'bg-white text-red-500 shadow'
-                      : 'bg-white text-blue-600 shadow'
-                    : 'text-slate-500'
+                className={`press rounded-full px-4 py-1.5 font-cute ${
+                  type === t ? (t === 'expense' ? 'bg-rose-400 text-white' : 'bg-sky-400 text-white') : 'text-ink-soft'
                 }`}
               >
-                {t === 'expense' ? '지출' : '수입'}
+                {t === 'expense' ? '💸 지출' : '💰 수입'}
               </button>
             ))}
           </div>
-          <button type="button" onClick={onClose} className="px-2 py-1 text-slate-500">
-            닫기
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="닫기"
+            className="press flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink-soft shadow-soft"
+          >
+            ✕
           </button>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto px-5 pb-4 pt-5">
-          <label className="block">
-            <span className="sr-only">금액</span>
-            <div className="flex items-baseline gap-1 border-b-2 border-slate-200 pb-1 focus-within:border-blue-500">
+        <div className="flex-1 space-y-4 overflow-y-auto px-4 pb-3 pt-4 short:space-y-3 short:pt-3">
+          <label className="block rounded-3xl bg-white px-4 py-3 shadow-soft focus-within:ring-2 focus-within:ring-rose-200">
+            <span className="font-cute text-xs text-ink-soft">얼마였나요?</span>
+            <div className="flex items-baseline gap-1">
               <input
                 ref={amountRef}
                 inputMode="numeric"
@@ -126,92 +131,107 @@ export function TransactionSheet({ editing, onClose }: Props) {
                   setAmount(parseAmount(e.target.value))
                   setError('')
                 }}
-                className="w-full min-w-0 bg-transparent text-right text-3xl font-bold tabular-nums outline-none placeholder:text-slate-300"
+                className={`w-full min-w-0 bg-transparent text-right font-cute text-4xl tabular-nums outline-none placeholder:text-rose-200 short:text-3xl ${
+                  type === 'income' ? 'text-sky-500' : 'text-ink'
+                }`}
               />
-              <span className="text-xl font-semibold text-slate-500">원</span>
+              <span className="font-cute text-xl text-ink-soft">원</span>
             </div>
           </label>
 
-          <div>
-            <p className="mb-2 text-xs font-semibold text-slate-500">카테고리</p>
-            <div className="grid grid-cols-4 gap-2">
-              {visibleCats.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => {
-                    setCategoryId(c.id)
-                    setError('')
-                  }}
-                  className={`flex flex-col items-center gap-1 rounded-xl border-2 py-2 text-xs ${
-                    c.id === selectedCat?.id ? 'border-current font-semibold' : 'border-transparent bg-slate-50'
-                  }`}
-                  style={c.id === selectedCat?.id ? { color: c.color, backgroundColor: `${c.color}14` } : undefined}
-                >
-                  <span className="text-xl">{c.icon}</span>
-                  <span className="text-slate-800">{c.name}</span>
-                </button>
-              ))}
+          <div className="wide:grid wide:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] wide:gap-4">
+            <div>
+              <p className="mb-2 px-1 font-cute text-sm text-ink-soft">어디에 썼나요?</p>
+              <div className="grid grid-cols-4 gap-2 min-[400px]:grid-cols-5 wide:grid-cols-4">
+                {visibleCats.map((c) => {
+                  const on = c.id === selectedCat?.id
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => {
+                        setCategoryId(c.id)
+                        setError('')
+                      }}
+                      aria-pressed={on}
+                      className={`press flex flex-col items-center gap-0.5 rounded-2xl border-2 py-2 short:py-1.5 ${
+                        on ? 'border-current' : 'border-transparent bg-white shadow-soft'
+                      }`}
+                      style={on ? { color: c.color, backgroundColor: `${c.color}1f` } : undefined}
+                    >
+                      <span className={`text-2xl short:text-xl ${on ? 'animate-pop' : ''}`}>{c.icon}</span>
+                      <span className="font-cute text-[12px] text-ink">{c.name}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div className="mt-4 space-y-4 short:mt-3 short:space-y-3 wide:mt-0">
+              <div>
+                <p className="mb-2 px-1 font-cute text-sm text-ink-soft">무엇으로?</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {accounts?.map((a) => (
+                    <button
+                      key={a.id}
+                      type="button"
+                      onClick={() => setAccountId(a.id)}
+                      className={`press rounded-full px-3.5 py-1.5 font-cute text-sm ${
+                        a.id === selectedAcc?.id ? 'bg-ink text-white' : 'bg-white text-ink-soft shadow-soft'
+                      }`}
+                    >
+                      {a.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="flex items-center gap-3 rounded-2xl bg-white px-3.5 py-1.5 shadow-soft">
+                  <span className="font-cute text-sm text-ink-soft">📅 날짜</span>
+                  <input
+                    type="date"
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    className="min-w-0 flex-1 bg-transparent py-1 outline-none"
+                  />
+                </label>
+                <label className="flex items-center gap-3 rounded-2xl bg-white px-3.5 py-1.5 shadow-soft">
+                  <span className="shrink-0 font-cute text-sm text-ink-soft">✏️ 메모</span>
+                  <input
+                    id="tx-memo"
+                    value={memo}
+                    maxLength={50}
+                    placeholder="점심 김치찌개"
+                    onChange={(e) => setMemo(e.target.value)}
+                    className="min-w-0 flex-1 bg-transparent py-1 outline-none placeholder:text-ink-soft/50"
+                  />
+                </label>
+              </div>
             </div>
           </div>
 
-          <div>
-            <p className="mb-2 text-xs font-semibold text-slate-500">결제수단</p>
-            <div className="flex flex-wrap gap-2">
-              {accounts?.map((a) => (
-                <button
-                  key={a.id}
-                  type="button"
-                  onClick={() => setAccountId(a.id)}
-                  className={`rounded-full px-4 py-1.5 text-sm ${
-                    a.id === selectedAcc?.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'
-                  }`}
-                >
-                  {a.name}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 text-base">
-            <label htmlFor="tx-date" className="text-xs font-semibold text-slate-500">날짜</label>
-            <input
-              id="tx-date"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="rounded-lg bg-slate-50 px-3 py-2"
-            />
-            <label htmlFor="tx-memo" className="text-xs font-semibold text-slate-500">메모</label>
-            <input
-              id="tx-memo"
-              value={memo}
-              maxLength={50}
-              placeholder="예: 점심 김치찌개"
-              onChange={(e) => setMemo(e.target.value)}
-              className="rounded-lg bg-slate-50 px-3 py-2"
-            />
-          </div>
-
-          {error && <p className="text-sm text-red-500">{error}</p>}
+          {error && <p className="px-1 font-cute text-sm text-rose-500">🐷 {error}</p>}
         </div>
 
-        <div className="flex gap-2 border-t border-slate-100 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex gap-2 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {editing && (
             <button
               type="button"
               onClick={remove}
-              className="rounded-xl bg-red-50 px-5 py-3.5 font-semibold text-red-500"
+              className="press rounded-2xl bg-white px-5 py-3.5 font-cute text-rose-500 shadow-soft"
             >
-              삭제
+              🗑 삭제
             </button>
           )}
           <button
             type="button"
             onClick={save}
-            className="flex-1 rounded-xl bg-blue-600 py-3.5 font-semibold text-white active:bg-blue-700"
+            className={`press flex-1 rounded-2xl py-3.5 font-cute text-lg text-white shadow-cute ${
+              type === 'income' ? 'bg-sky-400 active:bg-sky-500' : 'bg-rose-400 active:bg-rose-500'
+            }`}
           >
-            {editing ? '수정' : '저장'}
+            {editing ? '고쳤어요!' : '저장할래요!'}
           </button>
         </div>
       </div>

@@ -7,32 +7,23 @@ interface Props {
 
 export function MonthNav({ month, onChange }: Props) {
   const isCurrent = month === currentMonth()
+  const arrow = 'press flex h-9 w-9 items-center justify-center rounded-full bg-white text-lg text-rose-400 shadow-soft'
   return (
-    <div className="flex items-center justify-between">
-      <button
-        type="button"
-        aria-label="이전 달"
-        className="h-10 w-10 rounded-full text-xl text-slate-500 active:bg-slate-100"
-        onClick={() => onChange(addMonths(month, -1))}
-      >
-        ‹
+    <div className="flex items-center justify-between gap-2">
+      <button type="button" aria-label="이전 달" className={arrow} onClick={() => onChange(addMonths(month, -1))}>
+        ◀
       </button>
       <button
         type="button"
-        className="text-lg font-bold"
+        className="press flex flex-col items-center"
         onClick={() => onChange(currentMonth())}
         title="이번 달로"
       >
-        {formatMonth(month)}
-        {!isCurrent && <span className="ml-2 text-xs font-medium text-blue-600">이번 달로</span>}
+        <span className="font-cute text-xl">{formatMonth(month)}</span>
+        {!isCurrent && <span className="font-cute text-[11px] text-rose-400">이번 달로 돌아가기</span>}
       </button>
-      <button
-        type="button"
-        aria-label="다음 달"
-        className="h-10 w-10 rounded-full text-xl text-slate-500 active:bg-slate-100"
-        onClick={() => onChange(addMonths(month, 1))}
-      >
-        ›
+      <button type="button" aria-label="다음 달" className={arrow} onClick={() => onChange(addMonths(month, 1))}>
+        ▶
       </button>
     </div>
   )

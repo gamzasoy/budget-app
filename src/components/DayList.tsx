@@ -9,22 +9,26 @@ interface Props {
   transactions: Transaction[]
   onSelect: (tx: Transaction) => void
   limit?: number
+  /** 넓은 화면(폴드 펼침)에서 두 단으로 */
+  columns?: boolean
 }
 
 /** 날짜별로 묶은 거래 목록 */
-export function DayList({ transactions, onSelect, limit }: Props) {
+export function DayList({ transactions, onSelect, limit, columns }: Props) {
   const catMap = useCategoryMap()
   const accMap = useAccountMap()
   const groups = limit === undefined ? groupByDate(transactions) : takeFirst(groupByDate(transactions), limit)
 
   return (
-    <div className="space-y-3">
+    <div className={columns ? 'wide:columns-2 wide:gap-4' : ''}>
       {groups.map((g) => (
-        <section key={g.date} className="overflow-hidden rounded-2xl bg-white">
-          <header className="flex items-center justify-between border-b border-slate-100 px-4 py-2 text-xs text-slate-500">
-            <span className="font-semibold text-slate-700">{formatDay(g.date)}</span>
+        <section key={g.date} className="mb-3 break-inside-avoid rounded-3xl bg-white p-1.5 shadow-soft">
+          <header className="flex items-center justify-between px-3 pt-1.5 pb-1 text-xs text-ink-soft">
+            <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-cute text-[13px] text-amber-700">
+              {formatDay(g.date)}
+            </span>
             <span className="space-x-2 tabular-nums">
-              {g.income > 0 && <span className="text-blue-600">+{formatNumber(g.income)}</span>}
+              {g.income > 0 && <span className="text-sky-500">+{formatNumber(g.income)}</span>}
               {g.expense > 0 && <span>-{formatNumber(g.expense)}</span>}
             </span>
           </header>

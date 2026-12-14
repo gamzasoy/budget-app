@@ -46,14 +46,14 @@ export function CategoryEditor({ type, editing, nextOrder, onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/30 backdrop-blur-[2px] wide:items-center wide:p-6" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-md space-y-4 rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        className="animate-pop w-full max-w-md space-y-4 rounded-t-[32px] bg-cream p-5 wide:rounded-[32px] pb-[max(1.25rem,env(safe-area-inset-bottom))]"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-lg font-bold">
+        <h3 className="font-cute text-xl">
           {editing ? '카테고리 수정' : `${type === 'expense' ? '지출' : '수입'} 카테고리 추가`}
         </h3>
         <div className="flex gap-2">
@@ -61,7 +61,7 @@ export function CategoryEditor({ type, editing, nextOrder, onClose }: Props) {
             aria-label="아이콘(이모지)"
             value={icon}
             onChange={(e) => setIcon(e.target.value)}
-            className="w-16 rounded-xl bg-slate-50 py-2.5 text-center text-2xl"
+            className="w-16 rounded-2xl bg-white py-2.5 text-center text-2xl shadow-soft"
           />
           <input
             aria-label="이름"
@@ -73,7 +73,7 @@ export function CategoryEditor({ type, editing, nextOrder, onClose }: Props) {
               setName(e.target.value)
               setError('')
             }}
-            className="flex-1 rounded-xl bg-slate-50 px-4 text-base"
+            className="flex-1 rounded-2xl bg-white px-4 text-base shadow-soft outline-none focus:ring-2 focus:ring-rose-200"
           />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -83,22 +83,22 @@ export function CategoryEditor({ type, editing, nextOrder, onClose }: Props) {
               type="button"
               aria-label={`색 ${c}`}
               onClick={() => setColor(c)}
-              className={`h-8 w-8 rounded-full ${color === c ? 'ring-2 ring-slate-900 ring-offset-2' : ''}`}
+              className={`press h-8 w-8 rounded-full ${color === c ? 'ring-2 ring-ink ring-offset-2 ring-offset-cream' : ''}`}
               style={{ backgroundColor: c }}
             />
           ))}
         </div>
-        {error && <p className="text-sm text-red-500">{error}</p>}
+        {error && <p className="font-cute text-sm text-rose-500">{error}</p>}
         <div className="flex gap-2">
           {editing && (
-            <button type="button" onClick={remove} className="rounded-xl bg-red-50 px-5 py-3 font-semibold text-red-500">
+            <button type="button" onClick={remove} className="press rounded-2xl bg-white px-4 py-3 font-cute text-rose-500 shadow-soft">
               삭제
             </button>
           )}
-          <button type="button" onClick={onClose} className="rounded-xl bg-slate-100 px-5 py-3 font-semibold">
+          <button type="button" onClick={onClose} className="press rounded-2xl bg-white px-4 py-3 font-cute text-ink-soft shadow-soft">
             취소
           </button>
-          <button type="button" onClick={save} className="flex-1 rounded-xl bg-blue-600 py-3 font-semibold text-white">
+          <button type="button" onClick={save} className="press flex-1 rounded-2xl bg-rose-400 py-3 font-cute text-white shadow-cute">
             저장
           </button>
         </div>
