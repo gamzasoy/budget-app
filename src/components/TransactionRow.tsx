@@ -6,9 +6,11 @@ interface Props {
   category?: Category
   account?: Account
   onClick: () => void
+  /** 날짜별로 묶지 않은 목록에서 보여줄 날짜 */
+  dateLabel?: string
 }
 
-export function TransactionRow({ tx, category, account, onClick }: Props) {
+export function TransactionRow({ tx, category, account, onClick, dateLabel }: Props) {
   const color = category?.color ?? '#94a3b8'
   return (
     <button
@@ -25,7 +27,7 @@ export function TransactionRow({ tx, category, account, onClick }: Props) {
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{tx.memo || category?.name || '분류 없음'}</span>
         <span className="block truncate text-xs text-ink-soft">
-          {[tx.memo ? category?.name : null, account?.name].filter(Boolean).join(' · ')}
+          {[dateLabel, tx.memo ? category?.name : null, account?.name].filter(Boolean).join(' · ')}
         </span>
       </span>
       <span className={`shrink-0 font-cute text-lg tabular-nums ${tx.type === 'income' ? 'text-sky-500' : 'text-ink'}`}>

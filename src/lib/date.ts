@@ -49,3 +49,10 @@ export function formatDay(dateKey: string): string {
 export function daysBetween(fromMs: number, toMs: number): number {
   return Math.floor((toMs - fromMs) / 86_400_000)
 }
+
+/** '2026-12-14' -> '12월 14일 (월)'. 올해가 아니면 앞에 연도를 붙인다. */
+export function formatDayFull(dateKey: string, todayKey = today()): string {
+  const [y, m] = dateKey.split('-').map(Number)
+  const md = `${m}월 ${formatDay(dateKey)}`
+  return dateKey.slice(0, 4) === todayKey.slice(0, 4) ? md : `${y}년 ${md}`
+}

@@ -1,6 +1,6 @@
 import { useAccountMap, useCategoryMap } from '../db/hooks'
 import type { Transaction } from '../db/types'
-import { formatDay } from '../lib/date'
+import { formatDay, formatDayFull } from '../lib/date'
 import { formatNumber } from '../lib/money'
 import { groupByDate, type DayGroup } from '../lib/summary'
 import { TransactionRow } from './TransactionRow'
@@ -11,10 +11,12 @@ interface Props {
   limit?: number
   /** 넓은 화면(폴드 펼침)에서 두 단으로 */
   columns?: boolean
+  /** 여러 달에 걸친 목록이면 월까지 표시 */
+  fullDate?: boolean
 }
 
 /** 날짜별로 묶은 거래 목록 */
-export function DayList({ transactions, onSelect, limit, columns }: Props) {
+export function DayList({ transactions, onSelect, limit, columns, fullDate }: Props) {
   const catMap = useCategoryMap()
   const accMap = useAccountMap()
   const groups = limit === undefined ? groupByDate(transactions) : takeFirst(groupByDate(transactions), limit)
@@ -25,7 +27,7 @@ export function DayList({ transactions, onSelect, limit, columns }: Props) {
         <section key={g.date} className="mb-3 break-inside-avoid rounded-3xl bg-white p-1.5 shadow-soft">
           <header className="flex items-center justify-between px-3 pt-1.5 pb-1 text-xs text-ink-soft">
             <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-cute text-[13px] text-amber-700">
-              {formatDay(g.date)}
+              {fullDate ? formatDayFull(g.date) : formatDay(g.date)}
             </span>
             <span className="space-x-2 tabular-nums">
               {g.income > 0 && <span className="text-sky-500">+{formatNumber(g.income)}</span>}

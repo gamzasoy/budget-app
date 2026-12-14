@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CalendarView } from '../components/CalendarView'
 import { DayList } from '../components/DayList'
+import { SearchView } from '../components/SearchView'
 import { MonthNav } from '../components/MonthNav'
 import { useCategoryMap, useMonthTransactions } from '../db/hooks'
 import type { Transaction, TxType } from '../db/types'
@@ -14,13 +15,13 @@ interface Props {
   onAdd: (date: string) => void
 }
 
-type View = 'list' | 'calendar'
+type View = 'list' | 'calendar' | 'search'
 const VIEW_KEY = 'budget-app:historyView'
 
 export function HistoryPage({ month, onMonthChange, onSelect, onAdd }: Props) {
   // 마지막으로 본 방식(목록/달력)을 기억한다.
   const [view, setViewState] = useState<View>(() =>
-    localStorage.getItem(VIEW_KEY) === 'calendar' ? 'calendar' : 'list',
+    (['calendar', 'search'] as const).find((v) => v === localStorage.getItem(VIEW_KEY)) ?? 'list',
   )
   const setView = (v: View) => {
     setViewState(v)
@@ -33,13 +34,18 @@ export function HistoryPage({ month, onMonthChange, onSelect, onAdd }: Props) {
     <div className="space-y-4">
       <div className="space-y-3 wide:flex wide:items-center wide:gap-6 wide:space-y-0">
         <div className="wide:w-72 wide:shrink-0">
-          <MonthNav month={month} onChange={onMonthChange} />
+          {view === 'search' ? (
+            <h1 className="flex h-9 items-center gap-2 px-1 font-cute text-xl">🔎 기간 검색</h1>
+          ) : (
+            <MonthNav month={month} onChange={onMonthChange} />
+          )}
         </div>
-        <div className="flex rounded-full bg-white p-1 shadow-soft wide:order-last wide:w-56 wide:shrink-0">
+        <div className="flex rounded-full bg-white p-1 shadow-soft wide:order-last wide:w-80 wide:shrink-0">
           {(
             [
               ['list', '📋 목록'],
               ['calendar', '📅 달력'],
+              ['search', '🔎 검색'],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -71,7 +77,9 @@ export function HistoryPage({ month, onMonthChange, onSelect, onAdd }: Props) {
         )}
       </div>
 
-      {view === 'calendar' ? (
+      {view === 'search' ? (
+        <SearchView onSelect={onSelect} />
+      ) : view === 'calendar' ? (
         <CalendarView month={month} transactions={all} onSelect={onSelect} onAdd={onAdd} />
       ) : (
         <ListView all={all} query={query} onSelect={onSelect} />

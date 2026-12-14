@@ -20,3 +20,11 @@ describe('date', () => {
     expect(formatDay('2026-12-14')).toBe('14일 (월)')
   })
 })
+
+describe('formatDayFull', () => {
+  it('올해는 월·일, 다른 해는 연도까지', async () => {
+    const { formatDayFull } = await import('./date')
+    expect(formatDayFull('2026-12-14', '2026-12-20')).toBe('12월 14일 (월)')
+    expect(formatDayFull('2025-12-14', '2026-01-02')).toBe('2025년 12월 14일 (일)')
+  })
+})
