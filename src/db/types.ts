@@ -56,3 +56,17 @@ export interface Recurring {
   paused: boolean
   createdAt: number
 }
+
+/** 즐겨찾기 거래(템플릿). amount 0이면 쓸 때마다 금액을 입력한다. */
+export interface Template {
+  id: number
+  name: string // 비어 있으면 메모나 카테고리 이름으로 보여준다
+  type: TxType
+  amount: number
+  categoryId: number
+  accountId: number
+  memo: string
+  order: number
+  useCount: number
+  lastUsedAt: number
+}

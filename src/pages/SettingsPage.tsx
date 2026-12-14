@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { BudgetEditor } from '../components/BudgetEditor'
 import { CategoryEditor } from '../components/CategoryEditor'
 import { RecurringSection } from '../components/RecurringSection'
+import { TemplateSection } from '../components/TemplateSection'
 import { useMonthBudgets } from '../db/budgets'
 import { TOTAL_BUDGET } from '../lib/budget'
 import { currentMonth, formatMonth } from '../lib/date'
@@ -22,6 +23,7 @@ export function SettingsPage({ onToast }: { onToast: (message: string) => void }
         <div className="space-y-5">
           <BudgetSection />
           <RecurringSection onToast={onToast} />
+          <TemplateSection />
           <BackupSection />
           <AccountSection />
         </div>
@@ -262,7 +264,10 @@ function AccountSection() {
     const used = await db.transactions.where('accountId').equals(id).count()
     if (used > 0) return alert(`'${name}'(으)로 적은 거래가 ${used}건 있어서 지울 수 없어요.`)
     if (!confirm(`'${name}'을(를) 삭제할까요?`)) return
-    await db.accounts.delete(id)
+    await db.transaction('rw', db.accounts, db.templates, async () => {
+      await db.accounts.delete(id)
+      await db.templates.where('accountId').equals(id).delete()
+    })
   }
 
   return (

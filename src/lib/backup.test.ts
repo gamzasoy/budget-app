@@ -3,7 +3,7 @@ import { validateBackup } from './backup'
 
 const valid = () => ({
   app: 'budget-app',
-  version: 3,
+  version: 4,
   exportedAt: '2026-12-14T00:00:00.000Z',
   categories: [{ id: 1, name: '식비', type: 'expense', icon: '🍚', color: '#f97316', order: 0, hidden: false }],
   accounts: [{ id: 1, name: '카드', order: 0 }],
@@ -19,6 +19,9 @@ const valid = () => ({
       id: 1, type: 'expense', amount: 13500, categoryId: 1, accountId: 1, memo: '넷플릭스',
       day: 18, startDate: '2026-12-01', lastDate: null as string | null, paused: false, createdAt: 1,
     },
+  ],
+  templates: [
+    { id: 1, name: '', type: 'expense', amount: 4500, categoryId: 1, accountId: 1, memo: '아아', order: 0, useCount: 3, lastUsedAt: 1 },
   ],
 })
 
@@ -82,6 +85,19 @@ describe('validateBackup', () => {
       const d = valid()
       Object.assign(d.recurrings[0], patch)
       expect(() => validateBackup(d)).toThrow('고정지출 1번')
+    }
+  })
+  it('예전(v3) 백업은 즐겨찾기 없이 읽는다', () => {
+    const d: Record<string, unknown> = { ...valid(), version: 3 }
+    delete d.templates
+    expect(validateBackup(d).templates).toEqual([])
+  })
+  it('즐겨찾기는 그대로 읽고, 잘못되면 거부', () => {
+    expect(validateBackup(valid()).templates[0]).toMatchObject({ memo: '아아', amount: 4500, useCount: 3 })
+    for (const patch of [{ amount: -1 }, { categoryId: 42 }, { accountId: 42 }, { type: 'x' }]) {
+      const d = valid()
+      Object.assign(d.templates[0], patch)
+      expect(() => validateBackup(d)).toThrow('즐겨찾기 1번')
     }
   })
 })

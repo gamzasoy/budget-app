@@ -46,9 +46,10 @@ export function CategoryEditor({ type, editing, nextOrder, onClose }: Props) {
       return
     }
     if (!confirm(`'${editing.name}' 카테고리를 삭제할까요?`)) return
-    await db.transaction('rw', db.categories, db.budgets, async () => {
+    await db.transaction('rw', db.categories, db.budgets, db.templates, async () => {
       await db.categories.delete(editing.id)
       await db.budgets.where('categoryId').equals(editing.id).delete()
+      await db.templates.where('categoryId').equals(editing.id).delete()
     })
     onClose()
   }

@@ -1,11 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { BottomNav, type Tab } from './components/BottomNav'
-import { Toast } from './components/Toast'
+import { Toast, type ToastData } from './components/Toast'
 import { TransactionSheet } from './components/TransactionSheet'
 import { requestPersistentStorage } from './db/db'
 import { runRecurring } from './db/recurring'
 import type { Transaction } from './db/types'
 import { currentMonth } from './lib/date'
+import type { Preset } from './lib/templates'
 import { HistoryPage } from './pages/HistoryPage'
 import { HomePage } from './pages/HomePage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -13,14 +14,17 @@ import { SettingsPage } from './pages/SettingsPage'
 // 차트 라이브러리가 커서 통계 탭을 열 때 불러온다.
 const StatsPage = lazy(() => import('./pages/StatsPage').then((m) => ({ default: m.StatsPage })))
 
-type Sheet = { open: false } | { open: true; editing?: Transaction; date?: string }
+type Sheet =
+  | { open: false }
+  | { open: true; editing?: Transaction; date?: string; preset?: Preset & { templateId?: number } }
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('home')
   const [month, setMonth] = useState(currentMonth())
   const [sheet, setSheet] = useState<Sheet>({ open: false })
-  const [toast, setToast] = useState<string | null>(null)
+  const [toast, setToast] = useState<ToastData | null>(null)
   const closeToast = useCallback(() => setToast(null), [])
+  const showMessage = useCallback((message: string) => setToast({ message }), [])
 
   useEffect(() => {
     requestPersistentStorage().catch(() => {})
@@ -30,7 +34,7 @@ export default function App() {
   useEffect(() => {
     const run = () =>
       runRecurring()
-        .then((n) => n > 0 && setToast(`🔁 고정지출 ${n}건을 자동으로 적었어요`))
+        .then((n) => n > 0 && setToast({ message: `🔁 고정지출 ${n}건을 자동으로 적었어요` }))
         .catch(() => {})
     run()
     const onVisible = () => document.visibilityState === 'visible' && run()
@@ -57,6 +61,8 @@ export default function App() {
           onSelect={openEdit}
           onSeeAll={() => changeTab('history')}
           onManageRecurring={() => changeTab('settings')}
+          onOpenPreset={(preset) => setSheet({ open: true, preset })}
+          onToast={setToast}
         />
       )}
       {tab === 'history' && (
@@ -67,7 +73,7 @@ export default function App() {
           <StatsPage month={month} onMonthChange={setMonth} />
         </Suspense>
       )}
-      {tab === 'settings' && <SettingsPage onToast={setToast} />}
+      {tab === 'settings' && <SettingsPage onToast={showMessage} />}
 
       <BottomNav tab={tab} onChange={changeTab} onAdd={() => openNew()} />
 
@@ -76,11 +82,12 @@ export default function App() {
           key={sheet.editing?.id ?? 'new'}
           editing={sheet.editing}
           initialDate={sheet.date}
+          preset={sheet.preset}
           onClose={closeSheet}
-          onAlert={setToast}
+          onAlert={showMessage}
         />
       )}
-      {toast && <Toast message={toast} onDone={closeToast} />}
+      {toast && <Toast {...toast} onDone={closeToast} />}
     </div>
   )
 }

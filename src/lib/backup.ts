@@ -1,7 +1,7 @@
-import type { Account, Budget, Category, Recurring, Transaction } from '../db/types'
+import type { Account, Budget, Category, Recurring, Template, Transaction } from '../db/types'
 
 export const BACKUP_APP = 'budget-app'
-export const BACKUP_VERSION = 3
+export const BACKUP_VERSION = 4
 
 export interface BackupFile {
   app: typeof BACKUP_APP
@@ -12,6 +12,7 @@ export interface BackupFile {
   transactions: Transaction[]
   budgets: Budget[]
   recurrings: Recurring[]
+  templates: Template[]
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
@@ -85,6 +86,16 @@ export function validateBackup(data: unknown): BackupFile {
   })
   const recIds = new Set(recurrings.map((r) => r.id))
 
+  // v3 이하 백업에는 즐겨찾기가 없다.
+  const templates = data.templates ?? []
+  if (!Array.isArray(templates)) throw new Error('백업 파일 구조가 올바르지 않아요.')
+  templates.forEach((t, i) => {
+    const ok =
+      isObj(t) && isInt(t.id) && isType(t.type) && isInt(t.amount) && t.amount >= 0 &&
+      isInt(t.categoryId) && catIds.has(t.categoryId) && isInt(t.accountId) && accIds.has(t.accountId)
+    if (!ok) throw new Error(`즐겨찾기 ${i + 1}번 항목이 올바르지 않아요.`)
+  })
+
   return {
     app: BACKUP_APP,
     version: data.version,
@@ -109,6 +120,12 @@ export function validateBackup(data: unknown): BackupFile {
       id: r.id, type: r.type, amount: r.amount, categoryId: r.categoryId, accountId: r.accountId,
       memo: isStr(r.memo) ? r.memo : '', day: r.day, startDate: r.startDate, lastDate: r.lastDate,
       paused: r.paused === true, createdAt: isInt(r.createdAt) ? r.createdAt : 0,
+    })),
+    templates: templates.map((t, i) => ({
+      id: t.id, name: isStr(t.name) ? t.name : '', type: t.type, amount: t.amount,
+      categoryId: t.categoryId, accountId: t.accountId, memo: isStr(t.memo) ? t.memo : '',
+      order: isInt(t.order) ? t.order : i, useCount: isInt(t.useCount) ? t.useCount : 0,
+      lastUsedAt: isInt(t.lastUsedAt) ? t.lastUsedAt : 0,
     })),
   }
 }

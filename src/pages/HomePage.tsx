@@ -3,6 +3,9 @@ import { useState } from 'react'
 import { BudgetCard } from '../components/BudgetCard'
 import { BudgetEditor } from '../components/BudgetEditor'
 import { UpcomingCard } from '../components/UpcomingCard'
+import { QuickBar } from '../components/QuickBar'
+import type { ToastData } from '../components/Toast'
+import type { Preset } from '../lib/templates'
 import { exportBackup, LAST_BACKUP_KEY } from '../db/backupIo'
 import { db, getMeta } from '../db/db'
 import { useMonthTransactions } from '../db/hooks'
@@ -23,6 +26,8 @@ interface Props {
   onSelect: (tx: Transaction) => void
   onSeeAll: () => void
   onManageRecurring: () => void
+  onOpenPreset: (preset: Preset & { templateId?: number }) => void
+  onToast: (t: ToastData) => void
 }
 
 /** 예산이 있으면 예산 기준, 없으면 수입 대비 지출에 따라 돼지가 한마디 */
@@ -43,7 +48,15 @@ function piggySays({ income, expense }: Totals, month: string, budget?: number):
   return { face: '🐖', text: '지갑이 울고 있어요… 🥲' }
 }
 
-export function HomePage({ month, onMonthChange, onSelect, onSeeAll, onManageRecurring }: Props) {
+export function HomePage({
+  month,
+  onMonthChange,
+  onSelect,
+  onSeeAll,
+  onManageRecurring,
+  onOpenPreset,
+  onToast,
+}: Props) {
   const txs = useMonthTransactions(month)
   const totals = summarize(txs)
   const { income, expense, balance } = totals
@@ -86,6 +99,8 @@ export function HomePage({ month, onMonthChange, onSelect, onSeeAll, onManageRec
             </div>
           </div>
         </section>
+
+        <QuickBar onOpen={onOpenPreset} onToast={onToast} onManage={onManageRecurring} />
 
         <BudgetCard month={month} transactions={txs} onEdit={() => setEditingBudget(true)} />
 

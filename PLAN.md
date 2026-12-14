@@ -43,6 +43,8 @@ Budget       id, categoryId(0=전체), fromMonth(YYYY-MM), amount(0=없음)
 Recurring    id, type, amount, categoryId, accountId, memo, day(1~31, 짧은 달은 말일),
              startDate, lastDate(여기까지 적음), paused
              → 거래에는 recurringId로 표시
+Template     id, name, type, amount(0=그때그때 입력), categoryId, accountId, memo,
+             order, useCount, lastUsedAt   (즐겨찾기 거래)
 ```
 
 ## 로드맵
@@ -84,7 +86,8 @@ Recurring    id, type, amount, categoryId, accountId, memo, day(1~31, 짧은 달
   - 입력창의 "매달 N일 반복"으로 바로 등록, 자동으로 적힌 거래에 🔁 표시
   - 수정·다시 켜기는 오늘 이후부터 (지난 날짜를 소급해 적지 않음), 삭제해도 지난 거래는 남음
   - 홈에 이번 달 남은 고정지출, 백업 v3에 포함
-- [ ] 자주 쓰는 거래 템플릿 / 최근 메모 자동완성
+- [x] 자주 쓰는 거래 즐겨찾기 (홈 한 번에 적기 + 되돌리기, 입력창 칩, 자주 쓴 거래 추천)
+- [ ] 최근 메모 자동완성
 - [ ] 결제수단별 잔액
 - [ ] CSV 내보내기 (엑셀에서 보기)
 - [ ] 앱 잠금(PIN), 다크 모드

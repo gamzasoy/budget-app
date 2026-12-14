@@ -6,6 +6,9 @@ import type { Transaction, TxType } from '../db/types'
 import { monthOf, today } from '../lib/date'
 import { formatNumber, parseAmount } from '../lib/money'
 import { describeDay } from '../lib/recurring'
+import { presetLabel, type Preset } from '../lib/templates'
+import { markUsed, pinPreset, useSuggestions, useTemplates } from '../db/templates'
+import { useCategoryMap } from '../db/hooks'
 
 const LAST_ACCOUNT_KEY = 'budget-app:lastAccountId'
 
@@ -14,31 +17,51 @@ interface Props {
   editing?: Transaction
   /** 새로 추가할 때 미리 채울 날짜 */
   initialDate?: string
+  /** 즐겨찾기 등으로 미리 채울 값 */
+  preset?: Preset & { templateId?: number }
   onClose: () => void
   /** 예산 경계를 넘었을 때 알림 */
   onAlert?: (message: string) => void
 }
 
-export function TransactionSheet({ editing, initialDate, onClose, onAlert }: Props) {
+export function TransactionSheet({ editing, initialDate, preset, onClose, onAlert }: Props) {
   const categories = useCategories()
   const accounts = useAccounts()
 
-  const [type, setType] = useState<TxType>(editing?.type ?? 'expense')
-  const [amount, setAmount] = useState(editing?.amount ?? 0)
-  const [categoryId, setCategoryId] = useState<number | undefined>(editing?.categoryId)
+  const init = editing ?? preset
+  const [type, setType] = useState<TxType>(init?.type ?? 'expense')
+  const [amount, setAmount] = useState(init?.amount ?? 0)
+  const [categoryId, setCategoryId] = useState<number | undefined>(init?.categoryId)
   const [accountId, setAccountId] = useState<number | undefined>(
-    editing?.accountId ?? (Number(localStorage.getItem(LAST_ACCOUNT_KEY)) || undefined),
+    init?.accountId ?? (Number(localStorage.getItem(LAST_ACCOUNT_KEY)) || undefined),
   )
   const [date, setDate] = useState(editing?.date ?? initialDate ?? today())
-  const [memo, setMemo] = useState(editing?.memo ?? '')
+  const [memo, setMemo] = useState(init?.memo ?? '')
   const [repeat, setRepeat] = useState(false)
+  const [pin, setPin] = useState(false)
+  const [usedTemplate, setUsedTemplate] = useState<number | undefined>(preset?.templateId)
+  const templates = useTemplates()
+  const suggestions = useSuggestions(4)
+  const catMap = useCategoryMap()
+
+  /** 즐겨찾기/자주 쓴 거래로 칸을 채운다. 금액이 없으면 금액 칸으로 */
+  function applyPreset(p: Preset, templateId?: number) {
+    setType(p.type)
+    setAmount(p.amount)
+    setCategoryId(p.categoryId)
+    setAccountId(p.accountId)
+    setMemo(p.memo)
+    setUsedTemplate(templateId)
+    setError('')
+    if (!p.amount) amountRef.current?.focus()
+  }
   const [error, setError] = useState('')
   const amountRef = useRef<HTMLInputElement>(null)
 
-  // 새 거래면 금액 칸에 바로 포커스
+  // 새 거래면 금액 칸에 바로 포커스 (즐겨찾기로 금액까지 채워졌으면 그대로)
   useEffect(() => {
-    if (!editing) amountRef.current?.focus()
-  }, [editing])
+    if (!editing && !preset?.amount) amountRef.current?.focus()
+  }, [editing, preset])
 
   // 뒤로가기/ESC로 닫기
   useEffect(() => {
@@ -89,9 +112,12 @@ export function TransactionSheet({ editing, initialDate, onClose, onAlert }: Pro
       await db.transactions.add({ ...data, createdAt: Date.now() })
     }
     localStorage.setItem(LAST_ACCOUNT_KEY, String(selectedAcc.id))
+    if (usedTemplate !== undefined && !editing) await markUsed(usedTemplate)
+    if (pin) await pinPreset({ type, amount, categoryId: selectedCat.id, accountId: selectedAcc.id, memo: memo.trim() })
     const alertMsg = before ? await budgetAlert(month, before, selectedCat.id, selectedCat.name) : null
     onClose()
     if (alertMsg) onAlert?.(alertMsg)
+    else if (pin) onAlert?.('⭐ 즐겨찾기에 추가했어요. 홈에서 한 번에 적을 수 있어요!')
   }
 
   async function remove() {
@@ -143,6 +169,28 @@ export function TransactionSheet({ editing, initialDate, onClose, onAlert }: Pro
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto px-4 pb-3 pt-4 short:space-y-3 short:pt-3">
+          {!editing && ((templates?.length ?? 0) > 0 || suggestions.length > 0) && (
+            <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5" aria-label="즐겨찾기와 자주 쓴 거래">
+              {[
+                ...(templates ?? []).map((t) => ({ key: `t${t.id}`, star: true, p: t as Preset, id: t.id, name: t.name })),
+                ...suggestions.map((s, i) => ({ key: `s${i}`, star: false, p: s as Preset, id: undefined, name: '' })),
+              ].map(({ key, star, p, id, name }) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => applyPreset(p, id)}
+                  className={`press flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 font-cute text-sm shadow-soft ${
+                    star ? 'bg-amber-50 text-amber-800' : 'bg-white text-ink-soft'
+                  }`}
+                >
+                  <span className="text-xs">{star ? '⭐' : '🕘'}</span>
+                  <span>{catMap.get(p.categoryId)?.icon}</span>
+                  <span className="max-w-24 truncate">{presetLabel({ name, memo: p.memo, categoryId: p.categoryId }, catMap)}</span>
+                  {p.amount > 0 && <span className="text-xs opacity-70">{formatNumber(p.amount)}</span>}
+                </button>
+              ))}
+            </div>
+          )}
           <label className="block rounded-3xl bg-white px-4 py-3 shadow-soft focus-within:ring-2 focus-within:ring-rose-200">
             <span className="font-cute text-xs text-ink-soft">얼마였나요?</span>
             <div className="flex items-baseline gap-1">
@@ -230,6 +278,14 @@ export function TransactionSheet({ editing, initialDate, onClose, onAlert }: Pro
                     placeholder="점심 김치찌개"
                     onChange={(e) => setMemo(e.target.value)}
                     className="min-w-0 flex-1 bg-transparent py-1 outline-none placeholder:text-ink-soft/50"
+                  />
+                </label>
+                <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-white px-3.5 py-2.5 shadow-soft">
+                  <span className="font-cute text-sm text-ink-soft">⭐ 즐겨찾기에도 추가</span>
+                  <input type="checkbox" checked={pin} onChange={(e) => setPin(e.target.checked)} className="peer sr-only" />
+                  <span
+                    aria-hidden
+                    className="relative ml-auto h-6 w-10 shrink-0 rounded-full bg-rose-100 transition-colors peer-checked:bg-amber-400 after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-300"
                   />
                 </label>
                 {!editing && date && (
