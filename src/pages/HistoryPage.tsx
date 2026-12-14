@@ -13,12 +13,13 @@ interface Props {
   onMonthChange: (m: string) => void
   onSelect: (tx: Transaction) => void
   onAdd: (date: string) => void
+  onToast?: (message: string) => void
 }
 
 type View = 'list' | 'calendar' | 'search'
 const VIEW_KEY = 'budget-app:historyView'
 
-export function HistoryPage({ month, onMonthChange, onSelect, onAdd }: Props) {
+export function HistoryPage({ month, onMonthChange, onSelect, onAdd, onToast }: Props) {
   // 마지막으로 본 방식(목록/달력)을 기억한다.
   const [view, setViewState] = useState<View>(() =>
     (['calendar', 'search'] as const).find((v) => v === localStorage.getItem(VIEW_KEY)) ?? 'list',
@@ -78,7 +79,7 @@ export function HistoryPage({ month, onMonthChange, onSelect, onAdd }: Props) {
       </div>
 
       {view === 'search' ? (
-        <SearchView onSelect={onSelect} />
+        <SearchView onSelect={onSelect} onToast={onToast} />
       ) : view === 'calendar' ? (
         <CalendarView month={month} transactions={all} onSelect={onSelect} onAdd={onAdd} />
       ) : (

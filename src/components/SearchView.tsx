@@ -13,6 +13,7 @@ import {
   type Sort,
 } from '../lib/search'
 import { summarize } from '../lib/summary'
+import { exportCsv } from '../db/backupIo'
 import { DayList } from './DayList'
 import { TransactionRow } from './TransactionRow'
 
@@ -20,6 +21,7 @@ const PAGE = 200
 
 interface Props {
   onSelect: (tx: Transaction) => void
+  onToast?: (message: string) => void
 }
 
 const chip = (on: boolean) =>
@@ -27,7 +29,7 @@ const chip = (on: boolean) =>
     on ? 'bg-rose-400 text-white shadow-cute' : 'bg-white text-ink-soft shadow-soft'
   }`
 
-export function SearchView({ onSelect }: Props) {
+export function SearchView({ onSelect, onToast }: Props) {
   const todayKey = today()
   const categories = useCategories()
   const catMap = useCategoryMap()
@@ -86,6 +88,19 @@ export function SearchView({ onSelect }: Props) {
   const filtered = query !== '' || type !== 'all' || categoryIds.size > 0 || preset !== 'last3'
 
   const visible = results.slice(0, shown)
+  const [exporting, setExporting] = useState(false)
+
+  async function onExport() {
+    setExporting(true)
+    try {
+      const r = await exportCsv(results)
+      if (r === 'downloaded') onToast?.(`📊 ${formatNumber(results.length)}건을 CSV 파일로 저장했어요`)
+    } catch (e) {
+      alert(`내보내기 실패: ${(e as Error).message}`)
+    } finally {
+      setExporting(false)
+    }
+  }
 
   return (
     <div className="space-y-4 wide:grid wide:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] wide:items-start wide:gap-6 wide:space-y-0">
@@ -229,6 +244,16 @@ export function SearchView({ onSelect }: Props) {
               {expense > 0 && <span>지출 {formatWon(expense)}</span>}
               {income > 0 && <span className="text-sky-600">수입 {formatWon(income)}</span>}
             </p>
+            {results.length > 0 && (
+              <button
+                type="button"
+                onClick={onExport}
+                disabled={exporting}
+                className="press mt-1.5 rounded-full bg-white/80 px-3 py-1 font-cute text-xs text-emerald-700 shadow-soft disabled:opacity-50"
+              >
+                📊 이 내역 엑셀(CSV)로 저장
+              </button>
+            )}
           </div>
           <div className="flex shrink-0 flex-col gap-1">
             {(

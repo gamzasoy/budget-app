@@ -1,5 +1,8 @@
 import { BACKUP_APP, BACKUP_VERSION, backupFileName, validateBackup, type BackupFile } from '../lib/backup'
+import { csvFileName, toCsv, transactionRows } from '../lib/csv'
+import { shareOrDownload } from '../lib/share'
 import { db, setMeta } from './db'
+import type { Transaction } from './types'
 
 export const LAST_BACKUP_KEY = 'lastBackupAt'
 
@@ -17,37 +20,25 @@ export async function buildBackup(): Promise<BackupFile> {
   }))
 }
 
-/**
- * 백업 파일을 내보낸다. 휴대폰에서는 공유 시트(파일 앱, 카톡 나에게 보내기 등)를
- * 우선 쓰고, 안 되면 다운로드한다.
- */
+/** 백업 파일을 내보낸다 (공유 시트 또는 다운로드) */
 export async function exportBackup(): Promise<'shared' | 'downloaded' | 'cancelled'> {
   const data = await buildBackup()
-  const name = backupFileName()
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' })
-  const file = new File([blob], name, { type: 'application/json' })
+  const result = await shareOrDownload(blob, backupFileName())
+  if (result !== 'cancelled') await setMeta(LAST_BACKUP_KEY, Date.now())
+  return result
+}
 
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: name })
-      await setMeta(LAST_BACKUP_KEY, Date.now())
-      return 'shared'
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return 'cancelled'
-      // 공유가 실패하면 다운로드로 넘어간다.
-    }
-  }
-
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-  await setMeta(LAST_BACKUP_KEY, Date.now())
-  return 'downloaded'
+/** 거래를 엑셀용 CSV로 내보낸다 */
+export async function exportCsv(txs: Transaction[]): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  const [categories, accounts] = await Promise.all([db.categories.toArray(), db.accounts.toArray()])
+  const rows = transactionRows(
+    txs,
+    new Map(categories.map((c) => [c.id, c])),
+    new Map(accounts.map((a) => [a.id, a])),
+  )
+  const blob = new Blob([toCsv(rows)], { type: 'text/csv' })
+  return shareOrDownload(blob, csvFileName(txs))
 }
 
 /** 백업 파일로 모든 데이터를 덮어쓴다. 거래 건수를 돌려준다. */

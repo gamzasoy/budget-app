@@ -66,7 +66,13 @@ export default function App() {
         />
       )}
       {tab === 'history' && (
-        <HistoryPage month={month} onMonthChange={setMonth} onSelect={openEdit} onAdd={openNew} />
+        <HistoryPage
+          month={month}
+          onMonthChange={setMonth}
+          onSelect={openEdit}
+          onAdd={openNew}
+          onToast={showMessage}
+        />
       )}
       {tab === 'stats' && (
         <Suspense fallback={<p className="py-10 text-center font-cute text-ink-soft">🐷 불러오는 중…</p>}>

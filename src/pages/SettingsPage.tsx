@@ -8,7 +8,7 @@ import { useMonthBudgets } from '../db/budgets'
 import { TOTAL_BUDGET } from '../lib/budget'
 import { currentMonth, formatMonth } from '../lib/date'
 import { formatWon } from '../lib/money'
-import { exportBackup, importBackup, LAST_BACKUP_KEY } from '../db/backupIo'
+import { exportBackup, exportCsv, importBackup, LAST_BACKUP_KEY } from '../db/backupIo'
 import { db, getMeta } from '../db/db'
 import { useAccounts, useCategories } from '../db/hooks'
 import type { Category, TxType } from '../db/types'
@@ -24,7 +24,7 @@ export function SettingsPage({ onToast }: { onToast: (message: string) => void }
           <BudgetSection />
           <RecurringSection onToast={onToast} />
           <TemplateSection />
-          <BackupSection />
+          <BackupSection onToast={onToast} />
           <AccountSection />
         </div>
         <CategorySection />
@@ -75,7 +75,7 @@ function BudgetSection() {
   )
 }
 
-function BackupSection() {
+function BackupSection({ onToast }: { onToast: (message: string) => void }) {
   const fileRef = useRef<HTMLInputElement>(null)
   const [persisted, setPersisted] = useState<boolean | null>(null)
   const info = useLiveQuery(async () => ({
@@ -92,6 +92,17 @@ function BackupSection() {
       await exportBackup()
     } catch (e) {
       alert(`백업 실패: ${(e as Error).message}`)
+    }
+  }
+
+  async function onExportCsv() {
+    try {
+      const txs = await db.transactions.toArray()
+      if (txs.length === 0) return onToast('아직 내보낼 거래가 없어요')
+      const r = await exportCsv(txs)
+      if (r === 'downloaded') onToast(`📊 전체 ${txs.length.toLocaleString('ko-KR')}건을 CSV 파일로 저장했어요`)
+    } catch (e) {
+      alert(`내보내기 실패: ${(e as Error).message}`)
     }
   }
 
@@ -141,6 +152,19 @@ function BackupSection() {
             if (f) onImport(f)
           }}
         />
+      </div>
+      <div className="border-t border-dashed border-rose-100 px-4 py-3">
+        <button
+          type="button"
+          onClick={onExportCsv}
+          className="press w-full rounded-2xl bg-emerald-50 py-3 font-cute text-emerald-700"
+        >
+          📊 엑셀로 보기 (CSV 저장)
+        </button>
+        <p className="mt-1.5 px-1 text-[11px] text-ink-soft">
+          전체 거래를 엑셀·구글 시트에서 열 수 있는 파일로 저장해요. 기간이나 카테고리를 골라서 저장하려면 내역 → 🔍 검색에서
+          하세요. CSV는 보기용이라 복원에는 백업 파일을 쓰세요.
+        </p>
       </div>
     </Card>
   )
