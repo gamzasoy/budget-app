@@ -26,7 +26,7 @@ interface Props {
 
 const chip = (on: boolean) =>
   `press shrink-0 rounded-full px-3 py-1.5 font-cute text-sm ${
-    on ? 'bg-rose-400 text-white shadow-cute' : 'bg-white text-ink-soft shadow-soft'
+    on ? 'bg-rose-400 text-white shadow-cute' : 'bg-card text-ink-soft shadow-soft'
   }`
 
 export function SearchView({ onSelect, onToast }: Props) {
@@ -104,7 +104,7 @@ export function SearchView({ onSelect, onToast }: Props) {
 
   return (
     <div className="space-y-4 wide:grid wide:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] wide:items-start wide:gap-6 wide:space-y-0">
-      <section className="space-y-3 rounded-[28px] bg-white p-4 shadow-soft wide:sticky wide:top-6">
+      <section className="space-y-3 rounded-[28px] bg-card p-4 shadow-soft wide:sticky wide:top-6">
         <label className="flex items-center gap-2 rounded-full bg-cream px-4 py-2 focus-within:ring-2 focus-within:ring-rose-200">
           <span aria-hidden>🔍</span>
           <input
@@ -249,7 +249,7 @@ export function SearchView({ onSelect, onToast }: Props) {
                 type="button"
                 onClick={onExport}
                 disabled={exporting}
-                className="press mt-1.5 rounded-full bg-white/80 px-3 py-1 font-cute text-xs text-emerald-700 shadow-soft disabled:opacity-50"
+                className="press mt-1.5 rounded-full bg-card/80 px-3 py-1 font-cute text-xs text-emerald-700 shadow-soft disabled:opacity-50"
               >
                 📊 이 내역 엑셀(CSV)로 저장
               </button>
@@ -268,7 +268,7 @@ export function SearchView({ onSelect, onToast }: Props) {
                 aria-pressed={sort === id}
                 onClick={() => setSort(id)}
                 className={`press rounded-full px-2.5 py-0.5 font-cute text-xs ${
-                  sort === id ? 'bg-ink text-white' : 'bg-white/70 text-ink-soft'
+                  sort === id ? 'bg-ink text-cream' : 'bg-card/70 text-ink-soft'
                 }`}
               >
                 {label}
@@ -278,14 +278,14 @@ export function SearchView({ onSelect, onToast }: Props) {
         </section>
 
         {results.length === 0 ? (
-          <div className="rounded-3xl bg-white p-8 text-center shadow-soft">
+          <div className="rounded-3xl bg-card p-8 text-center shadow-soft">
             <p className="text-4xl">🔍🐷</p>
             <p className="mt-2 font-cute text-ink-soft">조건에 맞는 내역이 없어요</p>
           </div>
         ) : sort === 'date' ? (
           <DayList transactions={visible} onSelect={onSelect} fullDate />
         ) : (
-          <section className="rounded-3xl bg-white p-1.5 shadow-soft">
+          <section className="rounded-3xl bg-card p-1.5 shadow-soft">
             {visible.map((tx, i) => (
               <div key={tx.id} className="flex items-center">
                 <span className="w-6 shrink-0 text-center font-cute text-xs text-ink-soft">{i + 1}</span>
@@ -307,7 +307,7 @@ export function SearchView({ onSelect, onToast }: Props) {
           <button
             type="button"
             onClick={() => setShown((n) => n + PAGE)}
-            className="press w-full rounded-2xl bg-white py-3 font-cute text-rose-400 shadow-soft"
+            className="press w-full rounded-2xl bg-card py-3 font-cute text-rose-400 shadow-soft"
           >
             더 보기 ({formatNumber(results.length - shown)}건 남음)
           </button>

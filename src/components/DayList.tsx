@@ -24,7 +24,7 @@ export function DayList({ transactions, onSelect, limit, columns, fullDate }: Pr
   return (
     <div className={columns ? 'wide:columns-2 wide:gap-4' : ''}>
       {groups.map((g) => (
-        <section key={g.date} className="mb-3 break-inside-avoid rounded-3xl bg-white p-1.5 shadow-soft">
+        <section key={g.date} className="mb-3 break-inside-avoid rounded-3xl bg-card p-1.5 shadow-soft">
           <header className="flex items-center justify-between px-3 pt-1.5 pb-1 text-xs text-ink-soft">
             <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-cute text-[13px] text-amber-700">
               {fullDate ? formatDayFull(g.date) : formatDay(g.date)}

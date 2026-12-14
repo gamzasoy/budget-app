@@ -38,7 +38,7 @@ export function QuickBar({ onOpen, onToast, onManage }: Props) {
   }
 
   return (
-    <section className="rounded-[28px] bg-white p-3 shadow-soft">
+    <section className="rounded-[28px] bg-card p-3 shadow-soft">
       <div className="flex items-center justify-between px-1">
         <h2 className="font-cute">⭐ 한 번에 적기</h2>
         {templates.length > 0 && (

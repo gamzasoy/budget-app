@@ -18,7 +18,7 @@ export function TemplateSection() {
   return (
     <section>
       <h2 className="mb-2 px-1 font-cute text-ink-soft">⭐ 즐겨찾기 거래</h2>
-      <div className="overflow-hidden rounded-[28px] bg-white shadow-soft">
+      <div className="overflow-hidden rounded-[28px] bg-card shadow-soft">
         <ul className="p-1.5">
           {list.map((t, i) => {
             const c = catMap.get(t.categoryId)

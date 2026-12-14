@@ -83,15 +83,15 @@ export function HomePage({
           </span>
           <p className="font-cute text-sm text-rose-700/80">이번 달 쓴 돈</p>
           <p className="mt-1 font-cute text-4xl tabular-nums short:text-[34px]">{formatWon(expense)}</p>
-          <p className="mt-1.5 inline-block rounded-full bg-white/70 px-3 py-1 font-cute text-[13px] text-rose-600">
+          <p className="mt-1.5 inline-block rounded-full bg-card/70 px-3 py-1 font-cute text-[13px] text-rose-600">
             {piggy.text}
           </p>
           <div className="mt-4 grid grid-cols-2 gap-2.5 short:mt-3">
-            <div className="rounded-2xl bg-white/75 p-3">
+            <div className="rounded-2xl bg-card/75 p-3">
               <p className="text-xs text-ink-soft">💰 들어온 돈</p>
               <p className="mt-0.5 font-cute text-lg tabular-nums text-sky-500">{formatWon(income)}</p>
             </div>
-            <div className="rounded-2xl bg-white/75 p-3">
+            <div className="rounded-2xl bg-card/75 p-3">
               <p className="text-xs text-ink-soft">👛 남은 돈</p>
               <p className={`mt-0.5 font-cute text-lg tabular-nums ${balance < 0 ? 'text-rose-500' : ''}`}>
                 {balance < 0 ? '-' : ''}
@@ -140,7 +140,7 @@ export function HomePage({
           )}
         </div>
         {txs.length === 0 ? (
-          <div className="rounded-3xl bg-white p-8 text-center shadow-soft">
+          <div className="rounded-3xl bg-card p-8 text-center shadow-soft">
             <p className="text-5xl">🐷💤</p>
             <p className="mt-3 font-cute text-ink-soft">이 달에는 아직 내역이 없어요</p>
             <p className="mt-1 text-sm text-ink-soft">

@@ -142,7 +142,7 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-ink/30 backdrop-blur-[2px] wide:items-center wide:p-6"
+      className="fixed inset-0 z-40 flex items-end justify-center bg-scrim/30 backdrop-blur-[2px] wide:items-center wide:p-6"
       onClick={onClose}
     >
       <div
@@ -154,7 +154,7 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
       >
         <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-rose-200 wide:hidden" />
         <div className="flex items-center justify-between px-4 pt-2.5">
-          <div className="flex rounded-full bg-white p-1 shadow-soft">
+          <div className="flex rounded-full bg-card p-1 shadow-soft">
             {(['expense', 'income'] as const).map((t) => (
               <button
                 key={t}
@@ -175,7 +175,7 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="press flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink-soft shadow-soft"
+            className="press flex h-9 w-9 items-center justify-center rounded-full bg-card text-ink-soft shadow-soft"
           >
             ✕
           </button>
@@ -193,7 +193,7 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
                   type="button"
                   onClick={() => applyPreset(p, id)}
                   className={`press flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 font-cute text-sm shadow-soft ${
-                    star ? 'bg-amber-50 text-amber-800' : 'bg-white text-ink-soft'
+                    star ? 'bg-amber-50 text-amber-800' : 'bg-card text-ink-soft'
                   }`}
                 >
                   <span className="text-xs">{star ? '⭐' : '🕘'}</span>
@@ -204,7 +204,7 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
               ))}
             </div>
           )}
-          <label className="block rounded-3xl bg-white px-4 py-3 shadow-soft focus-within:ring-2 focus-within:ring-rose-200">
+          <label className="block rounded-3xl bg-card px-4 py-3 shadow-soft focus-within:ring-2 focus-within:ring-rose-200">
             <span className="font-cute text-xs text-ink-soft">얼마였나요?</span>
             <div className="flex items-baseline gap-1">
               <input
@@ -241,7 +241,7 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
                       }}
                       aria-pressed={on}
                       className={`press flex flex-col items-center gap-0.5 rounded-2xl border-2 py-2 short:py-1.5 ${
-                        on ? 'border-current' : 'border-transparent bg-white shadow-soft'
+                        on ? 'border-current' : 'border-transparent bg-card shadow-soft'
                       }`}
                       style={on ? { color: c.color, backgroundColor: `${c.color}1f` } : undefined}
                     >
@@ -263,7 +263,7 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
                       type="button"
                       onClick={() => setAccountId(a.id)}
                       className={`press rounded-full px-3.5 py-1.5 font-cute text-sm ${
-                        a.id === selectedAcc?.id ? 'bg-ink text-white' : 'bg-white text-ink-soft shadow-soft'
+                        a.id === selectedAcc?.id ? 'bg-ink text-cream' : 'bg-card text-ink-soft shadow-soft'
                       }`}
                     >
                       {a.name}
@@ -273,7 +273,7 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
               </div>
 
               <div className="space-y-2">
-                <label className="flex items-center gap-3 rounded-2xl bg-white px-3.5 py-1.5 shadow-soft">
+                <label className="flex items-center gap-3 rounded-2xl bg-card px-3.5 py-1.5 shadow-soft">
                   <span className="font-cute text-sm text-ink-soft">📅 날짜</span>
                   <input
                     type="date"
@@ -282,7 +282,7 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
                     className="min-w-0 flex-1 bg-transparent py-1 outline-none"
                   />
                 </label>
-                <label className="flex items-center gap-3 rounded-2xl bg-white px-3.5 py-1.5 shadow-soft">
+                <label className="flex items-center gap-3 rounded-2xl bg-card px-3.5 py-1.5 shadow-soft">
                   <span className="shrink-0 font-cute text-sm text-ink-soft">✏️ 메모</span>
                   <input
                     id="tx-memo"
@@ -307,7 +307,7 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
                   showAmount={!amount}
                   onPick={pickMemo}
                 />
-                <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-white px-3.5 py-2.5 shadow-soft">
+                <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-card px-3.5 py-2.5 shadow-soft">
                   <span className="font-cute text-sm text-ink-soft">⭐ 즐겨찾기에도 추가</span>
                   <input type="checkbox" checked={pin} onChange={(e) => setPin(e.target.checked)} className="peer sr-only" />
                   <span
@@ -316,7 +316,7 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
                   />
                 </label>
                 {!editing && date && (
-                  <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-white px-3.5 py-2.5 shadow-soft">
+                  <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-card px-3.5 py-2.5 shadow-soft">
                     <span className="font-cute text-sm text-ink-soft">🔁 {describeDay(Number(date.slice(8)))} 반복</span>
                     <span className="ml-auto text-[11px] text-ink-soft">{repeat ? '고정지출로 등록돼요' : ''}</span>
                     <input
@@ -349,7 +349,7 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
             <button
               type="button"
               onClick={remove}
-              className="press rounded-2xl bg-white px-5 py-3.5 font-cute text-rose-500 shadow-soft"
+              className="press rounded-2xl bg-card px-5 py-3.5 font-cute text-rose-500 shadow-soft"
             >
               🗑 삭제
             </button>

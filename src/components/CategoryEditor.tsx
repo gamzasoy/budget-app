@@ -55,7 +55,7 @@ export function CategoryEditor({ type, editing, nextOrder, onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/30 backdrop-blur-[2px] wide:items-center wide:p-6" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-scrim/30 backdrop-blur-[2px] wide:items-center wide:p-6" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -70,7 +70,7 @@ export function CategoryEditor({ type, editing, nextOrder, onClose }: Props) {
             aria-label="아이콘(이모지)"
             value={icon}
             onChange={(e) => setIcon(e.target.value)}
-            className="w-16 rounded-2xl bg-white py-2.5 text-center text-2xl shadow-soft"
+            className="w-16 rounded-2xl bg-card py-2.5 text-center text-2xl shadow-soft"
           />
           <input
             aria-label="이름"
@@ -82,7 +82,7 @@ export function CategoryEditor({ type, editing, nextOrder, onClose }: Props) {
               setName(e.target.value)
               setError('')
             }}
-            className="flex-1 rounded-2xl bg-white px-4 text-base shadow-soft outline-none focus:ring-2 focus:ring-rose-200"
+            className="flex-1 rounded-2xl bg-card px-4 text-base shadow-soft outline-none focus:ring-2 focus:ring-rose-200"
           />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -100,11 +100,11 @@ export function CategoryEditor({ type, editing, nextOrder, onClose }: Props) {
         {error && <p className="font-cute text-sm text-rose-500">{error}</p>}
         <div className="flex gap-2">
           {editing && (
-            <button type="button" onClick={remove} className="press rounded-2xl bg-white px-4 py-3 font-cute text-rose-500 shadow-soft">
+            <button type="button" onClick={remove} className="press rounded-2xl bg-card px-4 py-3 font-cute text-rose-500 shadow-soft">
               삭제
             </button>
           )}
-          <button type="button" onClick={onClose} className="press rounded-2xl bg-white px-4 py-3 font-cute text-ink-soft shadow-soft">
+          <button type="button" onClick={onClose} className="press rounded-2xl bg-card px-4 py-3 font-cute text-ink-soft shadow-soft">
             취소
           </button>
           <button type="button" onClick={save} className="press flex-1 rounded-2xl bg-rose-400 py-3 font-cute text-white shadow-cute">

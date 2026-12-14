@@ -60,14 +60,14 @@ export function AccountSheet({ summary, month, onClose, onTransfer, onToast }: P
               <button
                 type="button"
                 onClick={() => setEditing(true)}
-                className="press rounded-2xl bg-white py-2.5 font-cute text-emerald-700 shadow-soft"
+                className="press rounded-2xl bg-card py-2.5 font-cute text-emerald-700 shadow-soft"
               >
                 ✏️ 잔액 맞추기
               </button>
               <button
                 type="button"
                 onClick={onTransfer}
-                className="press rounded-2xl bg-white py-2.5 font-cute text-sky-600 shadow-soft"
+                className="press rounded-2xl bg-card py-2.5 font-cute text-sky-600 shadow-soft"
               >
                 🔄 옮기기
               </button>
@@ -76,7 +76,7 @@ export function AccountSheet({ summary, month, onClose, onTransfer, onToast }: P
         )}
 
         {editing && (
-          <section className="space-y-2 rounded-3xl bg-white p-4 shadow-soft">
+          <section className="space-y-2 rounded-3xl bg-card p-4 shadow-soft">
             <p className="font-cute">{tracked ? '실제 잔액이 얼마인가요?' : '지금 실제 잔액을 알려주세요'}</p>
             <p className="text-xs leading-relaxed text-ink-soft">
               {tracked
@@ -89,7 +89,7 @@ export function AccountSheet({ summary, month, onClose, onTransfer, onToast }: P
                 aria-pressed={minus}
                 onClick={() => setMinus((m) => !m)}
                 className={`press shrink-0 self-center rounded-full px-2 py-0.5 font-cute text-xs ${
-                  minus ? 'bg-rose-400 text-white' : 'bg-white text-ink-soft'
+                  minus ? 'bg-rose-400 text-white' : 'bg-card text-ink-soft'
                 }`}
               >
                 마이너스
@@ -132,7 +132,7 @@ export function AccountSheet({ summary, month, onClose, onTransfer, onToast }: P
           </section>
         )}
 
-        <section className="rounded-3xl bg-white p-4 shadow-soft">
+        <section className="rounded-3xl bg-card p-4 shadow-soft">
           <p className="font-cute text-sm text-ink-soft">
             {formatMonth(month)}에 이걸로 적은 거래 {count}건
           </p>

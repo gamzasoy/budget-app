@@ -23,7 +23,7 @@ export function WalletCard({ month, onToast }: Props) {
   const monthLabel = formatMonth(month).replace(/^\d+년 /, '')
 
   return (
-    <section className="rounded-[28px] bg-white p-4 shadow-soft">
+    <section className="rounded-[28px] bg-card p-4 shadow-soft">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="font-cute text-lg">👛 내 지갑</h2>
         {anyTracked && (

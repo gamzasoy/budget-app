@@ -12,7 +12,7 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
 
 /** 그 달에서 가장 많이 쓴 날 대비 비율로 칸 색을 정한다 */
 function heatClass(expense: number, max: number): string {
-  if (!expense || !max) return 'bg-white'
+  if (!expense || !max) return 'bg-card'
   const r = expense / max
   if (r > 0.75) return 'bg-rose-300'
   if (r > 0.5) return 'bg-rose-200'
@@ -53,7 +53,7 @@ export function CalendarView({ month, transactions, onSelect, onAdd }: Props) {
 
   return (
     <div className="space-y-4 wide:grid wide:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] wide:items-start wide:gap-6 wide:space-y-0">
-      <section className="rounded-[28px] bg-white p-2.5 shadow-soft short:p-2">
+      <section className="rounded-[28px] bg-card p-2.5 shadow-soft short:p-2">
         <div className="mb-2 flex flex-wrap items-center gap-1.5 px-1 pt-1">
           <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-cute text-xs text-emerald-600">
             🐷 무지출 {noSpend.size}일
@@ -102,7 +102,7 @@ export function CalendarView({ month, transactions, onSelect, onAdd }: Props) {
                     <span
                       className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1 font-cute text-xs ${
                         isToday
-                          ? 'bg-ink text-white'
+                          ? 'bg-ink text-cream'
                           : i === 0
                             ? 'text-rose-400'
                             : i === 6
@@ -132,7 +132,7 @@ export function CalendarView({ month, transactions, onSelect, onAdd }: Props) {
         </div>
       </section>
 
-      <section className="rounded-[28px] bg-white p-2 shadow-soft wide:sticky wide:top-6">
+      <section className="rounded-[28px] bg-card p-2 shadow-soft wide:sticky wide:top-6">
         {selected ? (
           <>
             <header className="flex items-center justify-between gap-2 px-2.5 pt-1.5 pb-1">

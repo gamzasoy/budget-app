@@ -53,7 +53,7 @@ export function TransferSheet({ summaries, initialFrom, onClose, onToast }: Prop
               setError('')
             }}
             className={`press rounded-full px-3 py-1.5 font-cute text-sm ${
-              value === a.id ? 'bg-ink text-white' : 'bg-white text-ink-soft shadow-soft'
+              value === a.id ? 'bg-ink text-cream' : 'bg-card text-ink-soft shadow-soft'
             }`}
           >
             {accountIcon(a.name)} {a.name}
@@ -75,7 +75,7 @@ export function TransferSheet({ summaries, initialFrom, onClose, onToast }: Prop
         </p>
         {pick('어디서', fromId, setFromId)}
         {pick('어디로', toId, setToId)}
-        <label className="flex items-baseline gap-1 rounded-3xl bg-white px-4 py-3 shadow-soft focus-within:ring-2 focus-within:ring-sky-200">
+        <label className="flex items-baseline gap-1 rounded-3xl bg-card px-4 py-3 shadow-soft focus-within:ring-2 focus-within:ring-sky-200">
           <span className="shrink-0 font-cute text-sm text-ink-soft">얼마나?</span>
           <input
             inputMode="numeric"
@@ -92,7 +92,7 @@ export function TransferSheet({ summaries, initialFrom, onClose, onToast }: Prop
           <span className="font-cute text-ink-soft">원</span>
         </label>
         {from && to && from.account.id !== to.account.id && (
-          <ul className="space-y-1 rounded-2xl bg-white/70 p-3 text-xs text-ink-soft">
+          <ul className="space-y-1 rounded-2xl bg-card/70 p-3 text-xs text-ink-soft">
             <li className="flex justify-between gap-2">
               <span>
                 {accountIcon(from.account.name)} {from.account.name}

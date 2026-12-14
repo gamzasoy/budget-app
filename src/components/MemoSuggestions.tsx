@@ -46,7 +46,7 @@ export function MemoSuggestions({ open, query, type, categoryId, showAmount, onP
           onPointerDown={(ev) => ev.preventDefault()}
           onMouseDown={(ev) => ev.preventDefault()}
           onClick={() => onPick(e)}
-          className="press flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-sm text-ink shadow-soft ring-1 ring-rose-100"
+          className="press flex shrink-0 items-center gap-1 rounded-full bg-card px-3 py-1.5 text-sm text-ink shadow-soft ring-1 ring-rose-100"
         >
           <span className="text-xs">{catMap.get(e.categoryId)?.icon ?? '🕘'}</span>
           <span className="max-w-32 truncate">{e.memo}</span>

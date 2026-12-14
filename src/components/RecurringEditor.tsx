@@ -84,7 +84,7 @@ export function RecurringEditor({ editing, onClose, onToast }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-ink/30 backdrop-blur-[2px] wide:items-center wide:p-6"
+      className="fixed inset-0 z-40 flex items-end justify-center bg-scrim/30 backdrop-blur-[2px] wide:items-center wide:p-6"
       onClick={onClose}
     >
       <div
@@ -96,7 +96,7 @@ export function RecurringEditor({ editing, onClose, onToast }: Props) {
       >
         <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-rose-200 wide:hidden" />
         <div className="flex items-center justify-between gap-2 px-4 pt-2.5">
-          <div className="flex rounded-full bg-white p-1 shadow-soft">
+          <div className="flex rounded-full bg-card p-1 shadow-soft">
             {(['expense', 'income'] as const).map((t) => (
               <button
                 key={t}
@@ -117,7 +117,7 @@ export function RecurringEditor({ editing, onClose, onToast }: Props) {
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-ink-soft shadow-soft"
+            className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-ink-soft shadow-soft"
           >
             ✕
           </button>
@@ -125,7 +125,7 @@ export function RecurringEditor({ editing, onClose, onToast }: Props) {
 
         <div className="flex-1 space-y-4 overflow-y-auto px-4 pt-4 pb-3 short:space-y-3 wide:grid wide:grid-cols-2 wide:items-start wide:gap-4 wide:space-y-0">
           <div className="space-y-3">
-            <div className="rounded-3xl bg-white px-4 py-3 shadow-soft">
+            <div className="rounded-3xl bg-card px-4 py-3 shadow-soft">
               <input
                 aria-label="이름"
                 value={memo}
@@ -174,7 +174,7 @@ export function RecurringEditor({ editing, onClose, onToast }: Props) {
 
             <div>
               <p className="mb-2 px-1 font-cute text-sm text-ink-soft">📅 {describeDay(day)}에 적어요</p>
-              <div className="grid grid-cols-7 gap-1 rounded-3xl bg-white p-2 shadow-soft">
+              <div className="grid grid-cols-7 gap-1 rounded-3xl bg-card p-2 shadow-soft">
                 {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
                   <button
                     key={d}
@@ -229,7 +229,7 @@ export function RecurringEditor({ editing, onClose, onToast }: Props) {
                         setError('')
                       }}
                       className={`press flex flex-col items-center gap-0.5 rounded-2xl border-2 py-1.5 ${
-                        on ? 'border-current' : 'border-transparent bg-white shadow-soft'
+                        on ? 'border-current' : 'border-transparent bg-card shadow-soft'
                       }`}
                       style={on ? { color: c.color, backgroundColor: `${c.color}1f` } : undefined}
                     >
@@ -249,7 +249,7 @@ export function RecurringEditor({ editing, onClose, onToast }: Props) {
                     type="button"
                     onClick={() => setAccountId(a.id)}
                     className={`press rounded-full px-3.5 py-1.5 font-cute text-sm ${
-                      a.id === selectedAcc?.id ? 'bg-ink text-white' : 'bg-white text-ink-soft shadow-soft'
+                      a.id === selectedAcc?.id ? 'bg-ink text-cream' : 'bg-card text-ink-soft shadow-soft'
                     }`}
                   >
                     {a.name}
@@ -273,14 +273,14 @@ export function RecurringEditor({ editing, onClose, onToast }: Props) {
               <button
                 type="button"
                 onClick={remove}
-                className="press rounded-2xl bg-white px-3.5 py-3.5 font-cute text-rose-500 shadow-soft"
+                className="press rounded-2xl bg-card px-3.5 py-3.5 font-cute text-rose-500 shadow-soft"
               >
                 🗑
               </button>
               <button
                 type="button"
                 onClick={togglePause}
-                className="press rounded-2xl bg-white px-3.5 py-3.5 font-cute text-ink-soft shadow-soft"
+                className="press rounded-2xl bg-card px-3.5 py-3.5 font-cute text-ink-soft shadow-soft"
               >
                 {editing.paused ? '▶️ 다시 켜기' : '⏸ 멈추기'}
               </button>

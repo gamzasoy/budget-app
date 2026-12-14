@@ -29,7 +29,7 @@ export function BudgetEditor({ month, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-ink/30 backdrop-blur-[2px] wide:items-center wide:p-6"
+      className="fixed inset-0 z-40 flex items-end justify-center bg-scrim/30 backdrop-blur-[2px] wide:items-center wide:p-6"
       onClick={onClose}
     >
       <div
@@ -91,7 +91,7 @@ function Form({ month, initial, categories, onClose }: FormProps) {
           type="button"
           onClick={onClose}
           aria-label="닫기"
-          className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-ink-soft shadow-soft"
+          className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-ink-soft shadow-soft"
         >
           ✕
         </button>
@@ -99,7 +99,7 @@ function Form({ month, initial, categories, onClose }: FormProps) {
 
       <div className="flex-1 space-y-4 overflow-y-auto px-4 pt-4 pb-3 wide:grid wide:grid-cols-2 wide:items-start wide:gap-4 wide:space-y-0">
         <div className="space-y-2">
-          <label className="block rounded-3xl bg-white px-4 py-3 shadow-soft focus-within:ring-2 focus-within:ring-rose-200">
+          <label className="block rounded-3xl bg-card px-4 py-3 shadow-soft focus-within:ring-2 focus-within:ring-rose-200">
             <span className="font-cute text-sm text-ink-soft">한 달 전체 예산</span>
             <div className="flex items-baseline gap-1">
               <input
@@ -122,7 +122,7 @@ function Form({ month, initial, categories, onClose }: FormProps) {
                 key={v}
                 type="button"
                 onClick={() => set(TOTAL_BUDGET, v)}
-                className="press rounded-full bg-white px-3 py-1 font-cute text-xs text-ink-soft shadow-soft"
+                className="press rounded-full bg-card px-3 py-1 font-cute text-xs text-ink-soft shadow-soft"
               >
                 {v / 10000}만원
               </button>
@@ -148,7 +148,7 @@ function Form({ month, initial, categories, onClose }: FormProps) {
           <p className="mb-2 px-1 font-cute text-sm text-ink-soft">
             카테고리별 예산 <span className="text-xs">(필요한 것만 · 비우면 없음)</span>
           </p>
-          <ul className="space-y-1.5 rounded-3xl bg-white p-2 shadow-soft">
+          <ul className="space-y-1.5 rounded-3xl bg-card p-2 shadow-soft">
             {cats.map((c) => (
               <li key={c.id}>
                 <label className="flex items-center gap-2.5 rounded-2xl px-2 py-1.5 focus-within:bg-rose-50">
@@ -185,7 +185,7 @@ function Form({ month, initial, categories, onClose }: FormProps) {
         <button
           type="button"
           onClick={onClose}
-          className="press rounded-2xl bg-white px-5 py-3.5 font-cute text-ink-soft shadow-soft"
+          className="press rounded-2xl bg-card px-5 py-3.5 font-cute text-ink-soft shadow-soft"
         >
           취소
         </button>

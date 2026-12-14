@@ -27,7 +27,7 @@ export function RecurringSection({ onToast }: Props) {
   return (
     <section>
       <h2 className="mb-2 px-1 font-cute text-ink-soft">🔁 고정지출</h2>
-      <div className="overflow-hidden rounded-[28px] bg-white shadow-soft">
+      <div className="overflow-hidden rounded-[28px] bg-card shadow-soft">
         {sorted.length > 0 && (
           <p className="space-x-2 px-4 pt-3 text-sm text-ink-soft">
             <span>

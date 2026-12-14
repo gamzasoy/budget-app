@@ -18,7 +18,7 @@ export function Modal({ label, onClose, children, wide }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-ink/30 backdrop-blur-[2px] wide:items-center wide:p-6"
+      className="fixed inset-0 z-40 flex items-end justify-center bg-scrim/30 backdrop-blur-[2px] wide:items-center wide:p-6"
       onClick={onClose}
     >
       <div
@@ -43,7 +43,7 @@ export function CloseButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label="닫기"
-      className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-ink-soft shadow-soft"
+      className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-ink-soft shadow-soft"
     >
       ✕
     </button>

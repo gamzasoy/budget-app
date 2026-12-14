@@ -34,7 +34,7 @@ export function StatsPage({ month, onMonthChange }: Props) {
         <div className="wide:w-72 wide:shrink-0">
           <MonthNav month={month} onChange={onMonthChange} />
         </div>
-        <div className="flex rounded-full bg-white p-1 shadow-soft wide:w-72">
+        <div className="flex rounded-full bg-card p-1 shadow-soft wide:w-72">
           {(['expense', 'income'] as const).map((t) => (
             <button
               key={t}
@@ -53,13 +53,13 @@ export function StatsPage({ month, onMonthChange }: Props) {
       <TrendCard month={month} type={type} onMonthChange={onMonthChange} />
 
       {data.length === 0 ? (
-        <div className="rounded-3xl bg-white p-8 text-center shadow-soft">
+        <div className="rounded-3xl bg-card p-8 text-center shadow-soft">
           <p className="text-4xl">📊🐷</p>
           <p className="mt-2 font-cute text-ink-soft">이 달의 {label} 내역이 없어요</p>
         </div>
       ) : (
         <div className="space-y-4 wide:grid wide:grid-cols-2 wide:items-start wide:gap-6 wide:space-y-0">
-          <section className="relative rounded-[28px] bg-white p-4 shadow-soft">
+          <section className="relative rounded-[28px] bg-card p-4 shadow-soft">
             <div className="h-56 short:h-48 wide:h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -88,7 +88,7 @@ export function StatsPage({ month, onMonthChange }: Props) {
             </div>
           </section>
 
-          <section className="rounded-[28px] bg-white p-2 shadow-soft">
+          <section className="rounded-[28px] bg-card p-2 shadow-soft">
             {data.map((d, i) => (
               <div key={d.categoryId} className="flex items-center gap-3 rounded-2xl px-2.5 py-2.5">
                 <span

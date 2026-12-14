@@ -16,7 +16,7 @@ export function UpcomingCard({ onManage }: { onManage: () => void }) {
 
   const total = upcoming.reduce((s, u) => s + u.rule.amount, 0)
   return (
-    <section className="rounded-[28px] bg-white p-4 shadow-soft">
+    <section className="rounded-[28px] bg-card p-4 shadow-soft">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="font-cute text-lg">🔁 이번 달 남은 고정지출</h2>
         <button type="button" onClick={onManage} className="press shrink-0 font-cute text-sm text-rose-400">

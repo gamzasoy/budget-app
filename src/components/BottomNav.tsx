@@ -39,7 +39,7 @@ export function BottomNav({ tab, onChange, onAdd }: Props) {
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))]">
-      <div className="mx-auto flex max-w-md items-center rounded-[28px] border border-rose-100 bg-white/95 px-1 shadow-cute backdrop-blur">
+      <div className="mx-auto flex max-w-md items-center rounded-[28px] border border-rose-100 bg-card/95 px-1 shadow-cute backdrop-blur">
         {TABS.slice(0, 2).map(item)}
         <button
           type="button"

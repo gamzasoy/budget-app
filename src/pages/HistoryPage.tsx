@@ -41,7 +41,7 @@ export function HistoryPage({ month, onMonthChange, onSelect, onAdd, onToast }: 
             <MonthNav month={month} onChange={onMonthChange} />
           )}
         </div>
-        <div className="flex rounded-full bg-white p-1 shadow-soft wide:order-last wide:w-80 wide:shrink-0">
+        <div className="flex rounded-full bg-card p-1 shadow-soft wide:order-last wide:w-80 wide:shrink-0">
           {(
             [
               ['list', '📋 목록'],
@@ -63,7 +63,7 @@ export function HistoryPage({ month, onMonthChange, onSelect, onAdd, onToast }: 
           ))}
         </div>
         {view === 'list' ? (
-          <label className="flex flex-1 items-center gap-2 rounded-full bg-white px-4 py-2 shadow-soft focus-within:ring-2 focus-within:ring-rose-200">
+          <label className="flex flex-1 items-center gap-2 rounded-full bg-card px-4 py-2 shadow-soft focus-within:ring-2 focus-within:ring-rose-200">
             <span aria-hidden>🔍</span>
             <input
               type="search"
@@ -123,7 +123,7 @@ function ListView({ all, query, onSelect }: ListProps) {
             type="button"
             onClick={() => setType(id)}
             className={`press rounded-full px-3.5 py-1.5 font-cute text-sm ${
-              type === id ? 'bg-rose-400 text-white shadow-cute' : 'bg-white text-ink-soft shadow-soft'
+              type === id ? 'bg-rose-400 text-white shadow-cute' : 'bg-card text-ink-soft shadow-soft'
             }`}
           >
             {label}
@@ -136,7 +136,7 @@ function ListView({ all, query, onSelect }: ListProps) {
       </div>
 
       {txs.length === 0 ? (
-        <div className="rounded-3xl bg-white p-8 text-center shadow-soft">
+        <div className="rounded-3xl bg-card p-8 text-center shadow-soft">
           <p className="text-4xl">{all.length === 0 ? '🐷💤' : '🔍🐷'}</p>
           <p className="mt-2 font-cute text-ink-soft">
             {all.length === 0 ? '이 달에는 내역이 없어요' : '조건에 맞는 내역이 없어요'}

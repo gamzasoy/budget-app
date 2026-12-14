@@ -21,7 +21,7 @@ export function Toast({ message, action, onDone }: Props) {
     <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
       <div
         role="status"
-        className="animate-pop pointer-events-auto flex max-w-md items-center gap-3 rounded-3xl border-2 border-rose-200 bg-white py-2 pr-2 pl-5 font-cute text-ink shadow-cute"
+        className="animate-pop pointer-events-auto flex max-w-md items-center gap-3 rounded-3xl border-2 border-rose-200 bg-card py-2 pr-2 pl-5 font-cute text-ink shadow-cute"
       >
         <button type="button" onClick={onDone} className="py-1 text-left">
           {message}

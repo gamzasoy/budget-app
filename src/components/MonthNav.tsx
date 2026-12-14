@@ -7,7 +7,7 @@ interface Props {
 
 export function MonthNav({ month, onChange }: Props) {
   const isCurrent = month === currentMonth()
-  const arrow = 'press flex h-9 w-9 items-center justify-center rounded-full bg-white text-lg text-rose-400 shadow-soft'
+  const arrow = 'press flex h-9 w-9 items-center justify-center rounded-full bg-card text-lg text-rose-400 shadow-soft'
   return (
     <div className="flex items-center justify-between gap-2">
       <button type="button" aria-label="이전 달" className={arrow} onClick={() => onChange(addMonths(month, -1))}>

@@ -2,9 +2,12 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 import { AccountSheet } from '../components/AccountSheet'
 import { BudgetEditor } from '../components/BudgetEditor'
+import { PinSetup } from '../components/PinSetup'
 import { TransferSheet } from '../components/TransferSheet'
 import { useAccountSummaries } from '../db/accounts'
 import { accountIcon } from '../lib/accounts'
+import { LOCK_DELAYS, loadLock, saveLock } from '../lib/pin'
+import { setThemePref, useThemePref, type ThemePref } from '../lib/theme'
 import { CategoryEditor } from '../components/CategoryEditor'
 import { RecurringSection } from '../components/RecurringSection'
 import { TemplateSection } from '../components/TemplateSection'
@@ -29,6 +32,8 @@ export function SettingsPage({ onToast }: { onToast: (message: string) => void }
           <RecurringSection onToast={onToast} />
           <TemplateSection />
           <BackupSection onToast={onToast} />
+          <LockSection onToast={onToast} />
+          <DisplaySection />
           <AccountSection onToast={onToast} />
         </div>
         <CategorySection />
@@ -44,7 +49,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
   return (
     <section>
       <h2 className="mb-2 px-1 font-cute text-ink-soft">{title}</h2>
-      <div className="overflow-hidden rounded-[28px] bg-white shadow-soft">{children}</div>
+      <div className="overflow-hidden rounded-[28px] bg-card shadow-soft">{children}</div>
     </section>
   )
 }
@@ -126,7 +131,11 @@ function BackupSection({ onToast }: { onToast: (message: string) => void }) {
         <p>저장된 거래 {info?.count ?? 0}건</p>
         <p>
           마지막 백업:{' '}
-          {info?.last ? new Date(info.last).toLocaleString('ko-KR') : <span className="text-amber-600">아직 없어요</span>}
+          {info?.last ? (
+            new Date(info.last).toLocaleString('ko-KR')
+          ) : (
+            <span className="text-amber-600">아직 없어요</span>
+          )}
         </p>
         {persisted === false && (
           <p className="text-xs text-amber-600">
@@ -135,7 +144,11 @@ function BackupSection({ onToast }: { onToast: (message: string) => void }) {
         )}
       </div>
       <div className="grid grid-cols-2 gap-2 p-4">
-        <button type="button" onClick={onExport} className="press rounded-2xl bg-rose-400 py-3 font-cute text-white shadow-cute">
+        <button
+          type="button"
+          onClick={onExport}
+          className="press rounded-2xl bg-rose-400 py-3 font-cute text-white shadow-cute"
+        >
           백업 파일 저장
         </button>
         <button
@@ -166,10 +179,121 @@ function BackupSection({ onToast }: { onToast: (message: string) => void }) {
           📊 엑셀로 보기 (CSV 저장)
         </button>
         <p className="mt-1.5 px-1 text-[11px] text-ink-soft">
-          전체 거래를 엑셀·구글 시트에서 열 수 있는 파일로 저장해요. 기간이나 카테고리를 골라서 저장하려면 내역 → 🔍 검색에서
-          하세요. CSV는 보기용이라 복원에는 백업 파일을 쓰세요.
+          전체 거래를 엑셀·구글 시트에서 열 수 있는 파일로 저장해요. 기간이나 카테고리를 골라서 저장하려면 내역 → 🔍
+          검색에서 하세요. CSV는 보기용이라 복원에는 백업 파일을 쓰세요.
         </p>
       </div>
+    </Card>
+  )
+}
+
+const chip = (on: boolean) =>
+  `press flex-1 rounded-2xl py-2.5 font-cute text-sm ${on ? 'bg-rose-400 text-white shadow-cute' : 'bg-cream text-ink-soft'}`
+
+function DisplaySection() {
+  const pref = useThemePref()
+  const options: [ThemePref, string][] = [
+    ['system', '📱 폰 설정대로'],
+    ['light', '☀️ 밝게'],
+    ['dark', '🌙 어둡게'],
+  ]
+  return (
+    <Card title="🌙 화면 모드">
+      <div className="flex gap-2 p-4">
+        {options.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={pref === id}
+            onClick={() => setThemePref(id)}
+            className={chip(pref === id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </Card>
+  )
+}
+
+function LockSection({ onToast }: { onToast: (message: string) => void }) {
+  const [config, setConfig] = useState(loadLock)
+  const [mode, setMode] = useState<'set' | 'change' | 'off' | null>(null)
+
+  function setDelay(delay: number) {
+    if (!config) return
+    const next = { ...config, delay }
+    saveLock(next)
+    setConfig(next)
+  }
+
+  return (
+    <Card title="🔒 앱 잠금">
+      <div className="space-y-3 p-4">
+        <p className="text-sm text-ink-soft">
+          {config
+            ? '켜져 있어요. 앱을 열 때 PIN 네 자리를 물어봐요.'
+            : '앱을 열 때 PIN 네 자리를 물어봐요. 폰을 다른 사람이 잠깐 볼 때 좋아요.'}
+        </p>
+        {config ? (
+          <>
+            <div>
+              <p className="mb-1.5 px-1 font-cute text-xs text-ink-soft">다른 앱에 갔다가 돌아오면</p>
+              <div className="flex gap-2">
+                {LOCK_DELAYS.map((d) => (
+                  <button
+                    key={d.sec}
+                    type="button"
+                    aria-pressed={config.delay === d.sec}
+                    onClick={() => setDelay(d.sec)}
+                    className={chip(config.delay === d.sec)}
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setMode('change')}
+                className="press rounded-2xl bg-rose-50 py-3 font-cute text-rose-500"
+              >
+                🔑 PIN 바꾸기
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('off')}
+                className="press rounded-2xl bg-cream py-3 font-cute text-ink-soft"
+              >
+                🔓 잠금 끄기
+              </button>
+            </div>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setMode('set')}
+            className="press w-full rounded-2xl bg-rose-400 py-3 font-cute text-white shadow-cute"
+          >
+            🔒 PIN 만들기
+          </button>
+        )}
+        <p className="px-1 text-[11px] leading-relaxed text-ink-soft">
+          PIN을 잊으면 되찾을 수 없고, 데이터를 모두 지워야 다시 쓸 수 있어요. 백업을 꼭 해 두세요.
+        </p>
+      </div>
+      {mode && (
+        <PinSetup
+          mode={mode}
+          onClose={() => setMode(null)}
+          onDone={(message) => {
+            setMode(null)
+            setConfig(loadLock())
+            onToast(message)
+          }}
+        />
+      )}
     </Card>
   )
 }
@@ -215,7 +339,10 @@ function CategorySection() {
               onClick={() => setEditing(c)}
               className={`flex flex-1 items-center gap-3 py-1 text-left ${c.hidden ? 'opacity-40' : ''}`}
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl text-xl" style={{ backgroundColor: `${c.color}26` }}>
+              <span
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-xl"
+                style={{ backgroundColor: `${c.color}26` }}
+              >
                 {c.icon}
               </span>
               <span>{c.name}</span>
@@ -307,10 +434,7 @@ function AccountSection({ onToast }: { onToast: (message: string) => void }) {
     <Card title="💳 결제수단">
       <ul>
         {accounts?.map((a, i) => (
-          <li
-            key={a.id}
-            className={`flex items-center gap-2 px-4 py-3 ${i > 0 ? 'border-t border-rose-50' : ''}`}
-          >
+          <li key={a.id} className={`flex items-center gap-2 px-4 py-3 ${i > 0 ? 'border-t border-rose-50' : ''}`}>
             <button
               type="button"
               onClick={() => setOpenId(a.id)}
@@ -328,20 +452,24 @@ function AccountSection({ onToast }: { onToast: (message: string) => void }) {
                 </span>
               </span>
             </button>
-            <button type="button" onClick={() => rename(a.id, a.name)} className="press px-2 font-cute text-sm text-ink-soft">
+            <button
+              type="button"
+              onClick={() => rename(a.id, a.name)}
+              className="press px-2 font-cute text-sm text-ink-soft"
+            >
               이름 변경
             </button>
-            <button type="button" onClick={() => remove(a.id, a.name)} className="press px-2 font-cute text-sm text-rose-500">
+            <button
+              type="button"
+              onClick={() => remove(a.id, a.name)}
+              className="press px-2 font-cute text-sm text-rose-500"
+            >
               삭제
             </button>
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        onClick={add}
-        className="w-full border-t border-rose-50 py-3 font-cute text-rose-400"
-      >
+      <button type="button" onClick={add} className="w-full border-t border-rose-50 py-3 font-cute text-rose-400">
         + 결제수단 추가
       </button>
       {open && (

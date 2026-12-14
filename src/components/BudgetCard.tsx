@@ -41,7 +41,7 @@ export function BudgetCard({ month, transactions, onEdit }: Props) {
       <button
         type="button"
         onClick={onEdit}
-        className="press flex w-full items-center gap-3 rounded-3xl border-2 border-dashed border-rose-200 bg-white/60 p-4 text-left"
+        className="press flex w-full items-center gap-3 rounded-3xl border-2 border-dashed border-rose-200 bg-card/60 p-4 text-left"
       >
         <span className="text-3xl">🎯</span>
         <span className="flex-1">
@@ -57,7 +57,7 @@ export function BudgetCard({ month, transactions, onEdit }: Props) {
     totalBudget !== undefined ? budgetStatus(summarize(transactions).expense, totalBudget, month, todayKey) : null
 
   return (
-    <section className="rounded-[28px] bg-white p-4 shadow-soft">
+    <section className="rounded-[28px] bg-card p-4 shadow-soft">
       <div className="flex items-center justify-between">
         <h2 className="font-cute text-lg">🎯 예산</h2>
         <button
