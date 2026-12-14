@@ -22,7 +22,7 @@ export function formatWon(n: number): string {
   return `${formatNumber(n)}원`
 }
 
-/** 부호가 붙은 금액. 지출은 -, 수입은 +, 저축은 부호 없이 */
-export function formatSigned(n: number, type: TxType): string {
-  return `${type === 'income' ? '+' : type === 'expense' ? '-' : ''}${formatNumber(n)}`
+/** 부호가 붙은 금액. 지출은 -, 수입과 환급은 +, 저축은 부호 없이 */
+export function formatSigned(n: number, type: TxType, refund = false): string {
+  return `${type === 'income' || refund ? '+' : type === 'expense' ? '-' : ''}${formatNumber(n)}`
 }

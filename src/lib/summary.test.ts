@@ -52,3 +52,21 @@ describe('byCategory', () => {
     expect(r.reduce((s, x) => s + x.ratio, 0)).toBeCloseTo(1)
   })
 })
+
+describe('환급', () => {
+  it('지출 합계와 카테고리 합계에서 뺀다', () => {
+    const txs = [
+      tx({ categoryId: 3, amount: 90000 }),
+      tx({ categoryId: 3, amount: 30000, refund: true }),
+      tx({ categoryId: 1, amount: 50000 }),
+    ]
+    expect(summarize(txs)).toMatchObject({ expense: 110000, balance: -110000 })
+    const r = byCategory(txs, 'expense')
+    expect(r.map((x) => [x.categoryId, x.total, x.count])).toEqual([[3, 60000, 2], [1, 50000, 1]])
+    expect(r.reduce((s, x) => s + x.ratio, 0)).toBeCloseTo(1)
+  })
+  it('환급이 더 많은 카테고리는 카테고리 목록에서 빠진다', () => {
+    const r = byCategory([tx({ categoryId: 3, amount: 5000, refund: true }), tx({ categoryId: 1, amount: 2000 })], 'expense')
+    expect(r.map((x) => [x.categoryId, x.ratio])).toEqual([[1, 1]])
+  })
+})

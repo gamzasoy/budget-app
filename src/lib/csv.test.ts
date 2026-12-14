@@ -67,3 +67,10 @@ describe('csvFileName', () => {
     expect(csvFileName([])).toBe('budget.csv')
   })
 })
+
+describe('환급', () => {
+  it('구분은 환급, 지출 칸에 음수', () => {
+    const rows = transactionRows([tx({ amount: 3000, refund: true })], catMap, accMap)
+    expect(rows[1].slice(1, 7)).toEqual(['환급', '식비', '', -3000, '', ''])
+  })
+})

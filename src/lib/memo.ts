@@ -117,6 +117,8 @@ function mostCommon<T>(items: T[]): { value: T; count: number } {
 export function buildMemoIndex(txs: Transaction[]): MemoEntry[] {
   const groups = new Map<string, Transaction[]>()
   for (const t of txs) {
+    // 환급 메모는 지출 메모 추천에 섞지 않는다
+    if (t.refund) continue
     const norm = normalizeMemo(t.memo)
     if (!norm) continue
     const k = `${t.type}|${norm}`

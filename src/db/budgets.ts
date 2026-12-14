@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { crossedLevel, effectiveBudgets, TOTAL_BUDGET } from '../lib/budget'
 import { monthRange } from '../lib/date'
 import { formatWon } from '../lib/money'
+import { netAmount } from '../lib/summary'
 import { db } from './db'
 import type { Budget, Transaction } from './types'
 
@@ -52,8 +53,8 @@ export async function snapshotSpending(month: string) {
   const byCat = new Map<number, number>()
   let total = 0
   for (const t of txs) {
-    total += t.amount
-    byCat.set(t.categoryId, (byCat.get(t.categoryId) ?? 0) + t.amount)
+    total += netAmount(t)
+    byCat.set(t.categoryId, (byCat.get(t.categoryId) ?? 0) + netAmount(t))
   }
   return { total, byCat }
 }

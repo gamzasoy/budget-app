@@ -8,9 +8,12 @@ export interface Totals {
   balance: number
 }
 
+/** 이 거래가 자기 종류 합계에 더하는 값. 환급은 지출에서 빼므로 음수 */
+export const netAmount = (t: Pick<Transaction, 'amount' | 'refund'>): number => (t.refund ? -t.amount : t.amount)
+
 export function summarize(txs: Transaction[]): Totals {
   const sum = { income: 0, expense: 0, saving: 0 }
-  for (const t of txs) sum[t.type] += t.amount
+  for (const t of txs) sum[t.type] += netAmount(t)
   return { ...sum, balance: sum.income - sum.expense - sum.saving }
 }
 
@@ -42,19 +45,19 @@ export interface CategoryShare {
   count: number
 }
 
-/** 카테고리별 합계. 큰 금액 순. */
+/** 카테고리별 합계(환급은 뺀 값). 큰 금액 순. 환급이 더 많아 0 이하인 카테고리는 뺀다. */
 export function byCategory(txs: Transaction[], type: TxType): CategoryShare[] {
   const map = new Map<number, { total: number; count: number }>()
-  let sum = 0
   for (const t of txs) {
     if (t.type !== type) continue
     const cur = map.get(t.categoryId) ?? { total: 0, count: 0 }
-    cur.total += t.amount
+    cur.total += netAmount(t)
     cur.count += 1
     map.set(t.categoryId, cur)
-    sum += t.amount
   }
-  return [...map.entries()]
+  const rows = [...map.entries()].filter(([, { total }]) => total > 0)
+  const sum = rows.reduce((s, [, { total }]) => s + total, 0)
+  return rows
     .map(([categoryId, { total, count }]) => ({
       categoryId,
       total,

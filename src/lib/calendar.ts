@@ -1,6 +1,7 @@
 import type { Transaction } from '../db/types'
 import { monthRange } from './date'
 import { formatNumber } from './money'
+import { netAmount } from './summary'
 
 /** 일요일부터 시작하는 주 단위 배열. 이 달이 아닌 칸은 null */
 export function calendarWeeks(month: string): (string | null)[][] {
@@ -20,7 +21,10 @@ export function calendarWeeks(month: string): (string | null)[][] {
 
 export interface DayTotal {
   income: number
+  /** 환급을 뺀 지출. 환급이 더 많으면 음수 */
   expense: number
+  /** 그 날 환급받은 돈 */
+  refund: number
   saving: number
   count: number
 }
@@ -28,8 +32,9 @@ export interface DayTotal {
 export function dailyTotals(txs: Transaction[]): Map<string, DayTotal> {
   const map = new Map<string, DayTotal>()
   for (const t of txs) {
-    const cur = map.get(t.date) ?? { income: 0, expense: 0, saving: 0, count: 0 }
-    cur[t.type] += t.amount
+    const cur = map.get(t.date) ?? { income: 0, expense: 0, refund: 0, saving: 0, count: 0 }
+    cur[t.type] += netAmount(t)
+    if (t.refund) cur.refund += t.amount
     cur.count += 1
     map.set(t.date, cur)
   }
@@ -50,6 +55,7 @@ export function formatCompact(n: number): string {
 
 /**
  * 무지출 날짜 수: 기록을 시작한 날(firstDate)부터 오늘까지 중 지출이 없는 이 달의 날.
+ * 환급만 있는 날도 무지출로 친다.
  */
 export function noSpendDays(
   month: string,
@@ -62,7 +68,9 @@ export function noSpendDays(
   for (const week of calendarWeeks(month)) {
     for (const d of week) {
       if (!d || d < firstDate || d > todayKey) continue
-      if (!(totals.get(d)?.expense ?? 0)) out.add(d)
+      const t = totals.get(d)
+      // 환급을 빼기 전 지출(= 순지출 + 환급)이 없어야 무지출
+      if (!t || t.expense + t.refund === 0) out.add(d)
     }
   }
   return out

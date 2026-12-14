@@ -90,12 +90,14 @@ export function CalendarView({ month, transactions, onSelect, onAdd }: Props) {
                     key={d}
                     type="button"
                     onClick={() => setPicked(d)}
-                    aria-label={`${formatDay(d)}${t?.expense ? ` 지출 ${formatWon(t.expense)}` : ''}${
+                    aria-label={`${formatDay(d)}${t && t.expense > 0 ? ` 지출 ${formatWon(t.expense)}` : ''}${
+                      t?.refund ? ` 환급 ${formatWon(t.refund)}` : ''
+                    }${
                       t?.income ? ` 수입 ${formatWon(t.income)}` : ''
                     }${t?.saving ? ` 저축 ${formatWon(t.saving)}` : ''}`}
                     aria-pressed={isSel}
                     className={`press relative flex h-14 flex-col items-center rounded-2xl pt-1 short:h-12 wide:h-16 ${heatClass(
-                      t?.expense ?? 0,
+                      Math.max(0, t?.expense ?? 0),
                       maxExpense,
                     )} ${isSel ? 'ring-2 ring-rose-400' : ''} ${isFuture ? 'opacity-50' : ''}`}
                   >
@@ -116,8 +118,11 @@ export function CalendarView({ month, transactions, onSelect, onAdd }: Props) {
                       {t?.income ? (
                         <span className="font-cute text-[10px] tabular-nums text-sky-500">+{formatCompact(t.income)}</span>
                       ) : null}
-                      {t?.expense ? (
+                      {t && t.expense > 0 ? (
                         <span className="font-cute text-[10px] tabular-nums text-ink">-{formatCompact(t.expense)}</span>
+                      ) : t && t.expense < 0 ? (
+                        // 환급이 쓴 돈보다 많은 날
+                        <span className="font-cute text-[10px] tabular-nums text-emerald-600">+{formatCompact(-t.expense)}</span>
                       ) : noSpend.has(d) ? (
                         <span className="text-xs" title="무지출">
                           🐷
@@ -140,7 +145,10 @@ export function CalendarView({ month, transactions, onSelect, onAdd }: Props) {
                 <h3 className="font-cute text-lg">{formatDay(selected)}</h3>
                 <p className="space-x-2 text-xs tabular-nums text-ink-soft">
                   {dayTotal?.income ? <span className="text-sky-500">+{formatNumber(dayTotal.income)}</span> : null}
-                  {dayTotal?.expense ? <span>-{formatNumber(dayTotal.expense)}</span> : null}
+                  {dayTotal && dayTotal.expense + dayTotal.refund > 0 ? (
+                    <span>-{formatNumber(dayTotal.expense + dayTotal.refund)}</span>
+                  ) : null}
+                  {dayTotal?.refund ? <span className="text-emerald-600">환급 +{formatNumber(dayTotal.refund)}</span> : null}
                   {dayTotal?.saving ? <span className="text-emerald-600">🐷{formatNumber(dayTotal.saving)}</span> : null}
                   {!dayTotal && <span>기록 없음</span>}
                 </p>

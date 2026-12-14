@@ -116,3 +116,18 @@ describe('validateBackup', () => {
     expect(r.transactions[0].type).toBe('saving')
   })
 })
+
+describe('환급 백업', () => {
+  it('지출 환급은 그대로 살린다', () => {
+    const d = valid()
+    d.version = 5
+    Object.assign(d.transactions[0], { refund: true })
+    expect(validateBackup(d).transactions[0].refund).toBe(true)
+  })
+  it('지출이 아닌 거래의 환급은 오류', () => {
+    const d = valid()
+    d.categories.push({ id: 2, name: '월급', type: 'income', icon: '💰', color: '#16a34a', order: 0, hidden: false })
+    d.transactions.push({ id: 2, date: '2026-12-14', amount: 1, type: 'income', categoryId: 2, accountId: 1, memo: '', createdAt: 2, refund: true } as never)
+    expect(() => validateBackup(d)).toThrow('거래 2번')
+  })
+})

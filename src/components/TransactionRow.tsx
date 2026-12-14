@@ -32,14 +32,19 @@ export function TransactionRow({ tx, category, account, onClick, dateLabel }: Pr
               🔁
             </span>
           )}
+          {tx.refund && (
+            <span className="mr-1 rounded-full bg-emerald-50 px-1.5 py-0.5 align-middle font-cute text-[11px] text-emerald-600">
+              환급
+            </span>
+          )}
           {tx.memo || category?.name || '분류 없음'}
         </span>
         <span className="block truncate text-xs text-ink-soft">
           {[dateLabel, tx.memo ? category?.name : null, account?.name].filter(Boolean).join(' · ')}
         </span>
       </span>
-      <span className={`shrink-0 font-cute text-lg tabular-nums ${txType(tx.type).text}`}>
-        {formatSigned(tx.amount, tx.type)}
+      <span className={`shrink-0 font-cute text-lg tabular-nums ${tx.refund ? 'text-emerald-600' : txType(tx.type).text}`}>
+        {formatSigned(tx.amount, tx.type, tx.refund)}
       </span>
     </button>
   )

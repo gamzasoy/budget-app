@@ -41,6 +41,9 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
   )
   const [date, setDate] = useState(editing?.date ?? initialDate ?? today())
   const [memo, setMemo] = useState(init?.memo ?? '')
+  const [refundOn, setRefund] = useState(editing?.refund === true)
+  /** 환급은 지출에만 있다 */
+  const refund = refundOn && type === 'expense'
   const [repeat, setRepeat] = useState(false)
   const [pin, setPin] = useState(false)
   const [memoOpen, setMemoOpen] = useState(false)
@@ -106,9 +109,13 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
       memo: memo.trim(),
     }
     const month = monthOf(date)
-    const before = type === 'expense' ? await snapshotSpending(month) : null
+    // 환급은 지출을 줄이기만 하니 예산 알림을 볼 필요가 없다
+    const before = type === 'expense' && !refund ? await snapshotSpending(month) : null
     if (editing) {
-      await db.transactions.update(editing.id, data)
+      // 환급을 끄면 필드를 지운다 (undefined로 update하면 Dexie가 키를 지운다)
+      await db.transactions.update(editing.id, { ...data, refund: refund ? true : undefined })
+    } else if (refund) {
+      await db.transactions.add({ ...data, refund: true, createdAt: Date.now() })
     } else if (repeat) {
       // 이 거래를 첫 번째로 하는 고정지출 규칙을 같이 만든다
       await db.transaction('rw', db.recurrings, db.transactions, async () => {
@@ -128,11 +135,11 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
     }
     localStorage.setItem(LAST_ACCOUNT_KEY, String(selectedAcc.id))
     if (usedTemplate !== undefined && !editing) await markUsed(usedTemplate)
-    if (pin) await pinPreset({ type, amount, categoryId: selectedCat.id, accountId: selectedAcc.id, memo: memo.trim() })
+    if (pin && !refund) await pinPreset({ type, amount, categoryId: selectedCat.id, accountId: selectedAcc.id, memo: memo.trim() })
     const alertMsg = before ? await budgetAlert(month, before, selectedCat.id, selectedCat.name) : null
     onClose()
     if (alertMsg) onAlert?.(alertMsg)
-    else if (pin) onAlert?.('⭐ 즐겨찾기에 추가했어요. 홈에서 한 번에 적을 수 있어요!')
+    else if (pin && !refund) onAlert?.('⭐ 즐겨찾기에 추가했어요. 홈에서 한 번에 적을 수 있어요!')
   }
 
   async function remove() {
@@ -197,7 +204,7 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
             </div>
           )}
           <label className="block rounded-3xl bg-card px-4 py-3 shadow-soft focus-within:ring-2 focus-within:ring-rose-200">
-            <span className="font-cute text-xs text-ink-soft">얼마였나요?</span>
+            <span className="font-cute text-xs text-ink-soft">{refund ? '얼마 돌려받았나요?' : '얼마였나요?'}</span>
             <div className="flex items-baseline gap-1">
               <input
                 ref={amountRef}
@@ -210,7 +217,7 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
                   setError('')
                 }}
                 className={`w-full min-w-0 bg-transparent text-right font-cute text-4xl tabular-nums outline-none placeholder:text-rose-200 short:text-3xl ${
-                  txType(type).text
+                  refund ? 'text-emerald-600' : txType(type).text
                 }`}
               />
               <span className="font-cute text-xl text-ink-soft">원</span>
@@ -219,7 +226,9 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
 
           <div className="wide:grid wide:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] wide:gap-4">
             <div>
-              <p className="mb-2 px-1 font-cute text-sm text-ink-soft">어디에 썼나요?</p>
+              <p className="mb-2 px-1 font-cute text-sm text-ink-soft">
+                {refund ? '어떤 지출을 돌려받았나요?' : '어디에 썼나요?'}
+              </p>
               <div className="grid grid-cols-4 gap-2 min-[400px]:grid-cols-5 wide:grid-cols-4">
                 {visibleCats.map((c) => {
                   const on = c.id === selectedCat?.id
@@ -299,6 +308,23 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
                   showAmount={!amount}
                   onPick={pickMemo}
                 />
+                {type === 'expense' && !(editing?.recurringId !== undefined) && (
+                  <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-card px-3.5 py-2.5 shadow-soft">
+                    <span className="font-cute text-sm text-ink-soft">💚 환급·환불이에요</span>
+                    <span className="ml-auto text-[11px] text-ink-soft">{refund ? '이 카테고리 지출에서 빠져요' : ''}</span>
+                    <input
+                      type="checkbox"
+                      checked={refundOn}
+                      onChange={(e) => setRefund(e.target.checked)}
+                      className="peer sr-only"
+                    />
+                    <span
+                      aria-hidden
+                      className="relative h-6 w-10 shrink-0 rounded-full bg-rose-100 transition-colors peer-checked:bg-emerald-500 after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-300"
+                    />
+                  </label>
+                )}
+                {!refund && (
                 <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-card px-3.5 py-2.5 shadow-soft">
                   <span className="font-cute text-sm text-ink-soft">⭐ 즐겨찾기에도 추가</span>
                   <input type="checkbox" checked={pin} onChange={(e) => setPin(e.target.checked)} className="peer sr-only" />
@@ -307,7 +333,8 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
                     className="relative ml-auto h-6 w-10 shrink-0 rounded-full bg-rose-100 transition-colors peer-checked:bg-amber-400 after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-300"
                   />
                 </label>
-                {!editing && date && (
+                )}
+                {!editing && !refund && date && (
                   <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-card px-3.5 py-2.5 shadow-soft">
                     <span className="font-cute text-sm text-ink-soft">🔁 {describeDay(Number(date.slice(8)))} 반복</span>
                     <span className="ml-auto text-[11px] text-ink-soft">{repeat ? '고정지출로 등록돼요' : ''}</span>
@@ -350,7 +377,7 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
             type="button"
             onClick={save}
             className={`press flex-1 rounded-2xl py-3.5 font-cute text-lg text-white shadow-cute ${
-              txType(type).button
+              refund ? 'bg-emerald-500 active:bg-emerald-600' : txType(type).button
             }`}
           >
             {editing ? '고쳤어요!' : '저장할래요!'}

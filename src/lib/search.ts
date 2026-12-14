@@ -48,7 +48,7 @@ export interface Filter {
   categoryIds: Set<number>
 }
 
-/** 검색어는 메모, 카테고리 이름, 결제수단 이름에서 찾는다. 띄어쓰기로 나눈 단어가 모두 있어야 한다. */
+/** 검색어는 메모, 카테고리 이름, 결제수단 이름(환급이면 '환급'도)에서 찾는다. 띄어쓰기로 나눈 단어가 모두 있어야 한다. */
 export function filterTransactions(
   txs: Transaction[],
   f: Filter,
@@ -60,7 +60,7 @@ export function filterTransactions(
     if (f.type !== 'all' && t.type !== f.type) return false
     if (f.categoryIds.size > 0 && !f.categoryIds.has(t.categoryId)) return false
     if (words.length === 0) return true
-    const hay = [t.memo, catMap.get(t.categoryId)?.name ?? '', accMap.get(t.accountId)?.name ?? '']
+    const hay = [t.memo, catMap.get(t.categoryId)?.name ?? '', accMap.get(t.accountId)?.name ?? '', t.refund ? '환급' : '']
       .join(' ')
       .toLowerCase()
     return words.every((w) => hay.includes(w))

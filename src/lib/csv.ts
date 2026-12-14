@@ -1,4 +1,5 @@
 import type { Account, Category, Transaction } from '../db/types'
+import { netAmount } from './summary'
 import { txType } from './txType'
 
 export const CSV_HEADER = ['날짜', '구분', '카테고리', '메모', '지출', '수입', '저축', '결제수단', '고정지출']
@@ -30,10 +31,11 @@ export function transactionRows(
     CSV_HEADER,
     ...sorted.map((t) => [
       t.date,
-      txType(t.type).label,
+      t.refund ? '환급' : txType(t.type).label,
       catMap.get(t.categoryId)?.name ?? '',
       t.memo,
-      t.type === 'expense' ? t.amount : '',
+      // 환급은 지출 칸에 음수로 넣어 엑셀 합계가 순지출이 되게
+      t.type === 'expense' ? netAmount(t) : '',
       t.type === 'income' ? t.amount : '',
       t.type === 'saving' ? t.amount : '',
       accMap.get(t.accountId)?.name ?? '',

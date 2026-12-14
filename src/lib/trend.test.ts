@@ -63,3 +63,12 @@ describe('averageOf', () => {
     expect(averageOf(rows, 'income')).toBe(0)
   })
 })
+
+describe('환급', () => {
+  it('달별 지출과 지난달 비교에서 뺀다', () => {
+    const r = { ...tx('2026-12-05', 400), refund: true }
+    const txs = [tx('2026-12-01', 1000), r]
+    expect(monthlyTotals(txs, ['2026-12'])[0].expense).toBe(600)
+    expect(compareToPrevious(txs, '2026-12', 'expense', '2026-12-31').current).toBe(600)
+  })
+})
