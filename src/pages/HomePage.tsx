@@ -60,7 +60,7 @@ export function HomePage({
 }: Props) {
   const txs = useMonthTransactions(month)
   const totals = summarize(txs)
-  const { income, expense, balance } = totals
+  const { income, expense, saving, balance } = totals
   const piggy = piggySays(totals, month, useMonthBudgets(month).get(TOTAL_BUDGET))
   const [editingBudget, setEditingBudget] = useState(false)
 
@@ -86,6 +86,11 @@ export function HomePage({
           <p className="mt-1.5 inline-block rounded-full bg-card/70 px-3 py-1 font-cute text-[13px] text-rose-600">
             {piggy.text}
           </p>
+          {saving > 0 && (
+            <p className="mt-1.5 ml-1 inline-block rounded-full bg-emerald-50 px-3 py-1 font-cute text-[13px] text-emerald-700">
+              🐷 저축 {formatWon(saving)}
+            </p>
+          )}
           <div className="mt-4 grid grid-cols-2 gap-2.5 short:mt-3">
             <div className="rounded-2xl bg-card/75 p-3">
               <p className="text-xs text-ink-soft">💰 들어온 돈</p>

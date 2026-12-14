@@ -42,6 +42,14 @@ describe('accountBalance', () => {
   })
 })
 
+describe('저축', () => {
+  it('저축도 통장에서 나간 돈이라 잔액에서 빠진다', () => {
+    const txs = [tx({ date: '2026-12-11', type: 'saving', amount: 100000 })]
+    expect(accountBalance(bank, txs, '2026-12-14')).toBe(400000)
+    expect(summarizeAccounts([bank], txs, '2026-12', '2026-12-14')[0]).toMatchObject({ expense: 100000, income: 0 })
+  })
+})
+
 describe('summarizeAccounts', () => {
   it('그 달 지출·수입·건수', () => {
     const txs = [

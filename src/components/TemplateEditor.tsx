@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { txType } from '../lib/txType'
+import { TypeToggle } from './TypeToggle'
 import { useAccounts, useCategories } from '../db/hooks'
 import { addTemplate, deleteTemplate, updateTemplate } from '../db/templates'
 import type { Template, TxType } from '../db/types'
@@ -69,20 +71,12 @@ export function TemplateEditor({ editing, onClose }: Props) {
       >
         <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-rose-200 wide:hidden" />
         <div className="flex items-center justify-between gap-2 px-4 pt-2.5">
-          <div className="flex rounded-full bg-card p-1 shadow-soft">
-            {(['expense', 'income'] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setType(t)}
-                className={`press rounded-full px-4 py-1.5 font-cute ${
-                  type === t ? (t === 'expense' ? 'bg-rose-400 text-white' : 'bg-sky-400 text-white') : 'text-ink-soft'
-                }`}
-              >
-                {t === 'expense' ? '💸 지출' : '💰 수입'}
-              </button>
-            ))}
-          </div>
+          <TypeToggle
+            value={type}
+            onChange={(t) => {
+              setType(t)
+            }}
+          />
           <button
             type="button"
             onClick={onClose}
@@ -106,7 +100,7 @@ export function TemplateEditor({ editing, onClose }: Props) {
                   value={amount ? formatNumber(amount) : ''}
                   onChange={(e) => setAmount(parseAmount(e.target.value))}
                   className={`w-full min-w-0 bg-transparent text-right font-cute text-3xl tabular-nums outline-none placeholder:text-xl placeholder:text-rose-200 ${
-                    type === 'income' ? 'text-sky-500' : 'text-ink'
+                    txType(type).text
                   }`}
                 />
                 <span className="font-cute text-lg text-ink-soft">원</span>

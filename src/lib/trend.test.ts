@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { Transaction } from '../db/types'
+import type { Transaction, TxType } from '../db/types'
 import { averageOf, compareToPrevious, lastMonths, monthlyTotals } from './trend'
 
 let id = 0
-const tx = (date: string, amount: number, type: 'income' | 'expense' = 'expense'): Transaction => ({
+const tx = (date: string, amount: number, type: TxType = 'expense'): Transaction => ({
   id: ++id, date, amount, type, categoryId: 1, accountId: 1, memo: '', createdAt: id,
 })
 
@@ -16,13 +16,13 @@ describe('lastMonths', () => {
 describe('monthlyTotals', () => {
   it('빈 달은 0, 범위 밖은 무시', () => {
     const rows = monthlyTotals(
-      [tx('2026-11-03', 1000), tx('2026-11-20', 500, 'income'), tx('2026-12-01', 2000), tx('2026-05-01', 9999)],
+      [tx('2026-11-03', 1000), tx('2026-11-20', 500, 'income'), tx('2026-12-01', 2000), tx('2026-12-02', 300, 'saving'), tx('2026-05-01', 9999)],
       ['2026-10', '2026-11', '2026-12'],
     )
     expect(rows).toEqual([
-      { month: '2026-10', income: 0, expense: 0 },
-      { month: '2026-11', income: 500, expense: 1000 },
-      { month: '2026-12', income: 0, expense: 2000 },
+      { month: '2026-10', income: 0, expense: 0, saving: 0 },
+      { month: '2026-11', income: 500, expense: 1000, saving: 0 },
+      { month: '2026-12', income: 0, expense: 2000, saving: 300 },
     ])
   })
 })
@@ -55,9 +55,9 @@ describe('compareToPrevious', () => {
 describe('averageOf', () => {
   it('기록 있는 달만 평균', () => {
     const rows = [
-      { month: 'a', income: 0, expense: 0 },
-      { month: 'b', income: 0, expense: 100 },
-      { month: 'c', income: 0, expense: 201 },
+      { month: 'a', income: 0, expense: 0, saving: 0 },
+      { month: 'b', income: 0, expense: 100, saving: 0 },
+      { month: 'c', income: 0, expense: 201, saving: 0 },
     ]
     expect(averageOf(rows, 'expense')).toBe(151)
     expect(averageOf(rows, 'income')).toBe(0)

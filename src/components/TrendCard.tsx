@@ -5,6 +5,7 @@ import { formatCompact } from '../lib/calendar'
 import { formatMonth, monthRange, today } from '../lib/date'
 import { formatWon } from '../lib/money'
 import { useIsDark } from '../lib/theme'
+import { txType } from '../lib/txType'
 import { averageOf, compareToPrevious, lastMonths, monthlyTotals, type Comparison } from '../lib/trend'
 
 const MONTHS = 6
@@ -15,10 +16,12 @@ const COLORS: Record<'light' | 'dark', Record<TxType, { strong: string; light: s
   light: {
     expense: { strong: '#be123c', light: '#fb7185' },
     income: { strong: '#0369a1', light: '#38bdf8' },
+    saving: { strong: '#047857', light: '#34d399' },
   },
   dark: {
     expense: { strong: '#f95e83', light: '#b13556' },
     income: { strong: '#1da8d9', light: '#00729a' },
+    saving: { strong: '#00b78b', light: '#007658' },
   },
 }
 const INK = { light: '#4a3b3b', dark: '#f6eaee' }
@@ -36,6 +39,9 @@ function comparisonText(c: Comparison, type: TxType): string | null {
   const base = c.sameDay ? `지난달 같은 기간(1~${c.sameDay}일)보다` : '지난달보다'
   const diff = c.current - c.previous
   if (diff === 0) return `${base} 똑같아요 🙂`
+  if (type === 'saving') {
+    return diff > 0 ? `${base} ${formatWon(diff)} 더 모았어요 🐷` : `${base} ${formatWon(-diff)} 덜 모았어요`
+  }
   if (type === 'expense') {
     return diff < 0 ? `${base} ${formatWon(-diff)} 덜 썼어요 👏` : `${base} ${formatWon(diff)} 더 썼어요 💦`
   }
@@ -74,7 +80,7 @@ export function TrendCard({ month, type, onMonthChange }: Props) {
   const avg = averageOf(rows, type)
   const mode = useIsDark() ? 'dark' : 'light'
   const color = COLORS[mode][type]
-  const label = type === 'expense' ? '지출' : '수입'
+  const label = txType(type).label
   const comparison = comparisonText(compareToPrevious(txs, month, type, today()), type)
   const hasAny = data.some((d) => d.value > 0)
 
@@ -155,17 +161,19 @@ export function TrendCard({ month, type, onMonthChange }: Props) {
                 <th className="py-1 text-left font-normal">월</th>
                 <th className="py-1 text-right font-normal">지출</th>
                 <th className="py-1 text-right font-normal">수입</th>
+                <th className="py-1 text-right font-normal">저축</th>
                 <th className="py-1 text-right font-normal">남은 돈</th>
               </tr>
             </thead>
             <tbody>
               {[...rows].reverse().map((r) => {
-                const bal = r.income - r.expense
+                const bal = r.income - r.expense - r.saving
                 return (
                   <tr key={r.month} className={`border-t border-rose-50 ${r.month === month ? 'font-semibold' : ''}`}>
                     <td className="py-1.5 font-cute">{formatMonth(r.month).replace(/^\d+년 /, '')}</td>
                     <td className="py-1.5 text-right">{formatCompact(r.expense)}</td>
                     <td className="py-1.5 text-right text-sky-600">{formatCompact(r.income)}</td>
+                    <td className="py-1.5 text-right text-emerald-600">{formatCompact(r.saving)}</td>
                     <td className={`py-1.5 text-right ${bal < 0 ? 'text-rose-500' : ''}`}>
                       {bal < 0 ? '-' : ''}
                       {formatCompact(Math.abs(bal))}

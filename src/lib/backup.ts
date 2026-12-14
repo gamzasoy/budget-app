@@ -20,7 +20,7 @@ const isObj = (v: unknown): v is Record<string, unknown> =>
 
 const isInt = (v: unknown): v is number => Number.isInteger(v)
 const isStr = (v: unknown): v is string => typeof v === 'string'
-const isType = (v: unknown) => v === 'income' || v === 'expense'
+const isType = (v: unknown) => v === 'income' || v === 'expense' || v === 'saving'
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const MONTH_RE = /^\d{4}-\d{2}$/
 

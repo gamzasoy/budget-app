@@ -33,8 +33,9 @@
 ## 데이터 구조
 
 ```
-Transaction  id, date(YYYY-MM-DD), amount(원 단위 정수), type(expense|income),
+Transaction  id, date(YYYY-MM-DD), amount(원 단위 정수), type(expense|income|saving),
              categoryId, accountId, memo, createdAt
+             → saving(저축)은 쓴 돈·예산에 안 들어가고, 남은 돈·잔액에서는 빠짐
 Category     id, name, type, icon(이모지), color, order, hidden
 Account      id, name, order, baseBalance?, baseDate?, baseSetAt?
              → 잔액 = 맞춘 잔액 + 그 뒤 거래 (옮기기는 기준 잔액만 바꿈)

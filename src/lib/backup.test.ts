@@ -107,4 +107,12 @@ describe('validateBackup', () => {
     d.accounts = [{ id: 1, name: '통장', order: 0, baseBalance: 1.5, baseDate: '2026-12-01' } as never]
     expect(validateBackup(d).accounts[0]).toEqual({ id: 1, name: '통장', order: 0 })
   })
+  it('저축 종류도 읽는다', () => {
+    const d = valid()
+    d.categories[0].type = 'saving'
+    d.transactions[0].type = 'saving'
+    const r = validateBackup(d)
+    expect(r.categories[0].type).toBe('saving')
+    expect(r.transactions[0].type).toBe('saving')
+  })
 })

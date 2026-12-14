@@ -66,7 +66,7 @@ export function WalletCard({ month, onToast }: Props) {
                     {expense > 0 ? `-${formatNumber(expense)}` : income > 0 ? `+${formatNumber(income)}` : '0'}
                   </p>
                   <p className="truncate text-[10px] text-ink-soft">
-                    {monthLabel} {expense > 0 || income === 0 ? '쓴 돈' : '들어온 돈'}
+                    {monthLabel} {expense > 0 || income === 0 ? '나간 돈' : '들어온 돈'}
                   </p>
                 </>
               )}

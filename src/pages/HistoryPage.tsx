@@ -106,23 +106,25 @@ function ListView({ all, query, onSelect }: ListProps) {
     const cat = catMap.get(t.categoryId)?.name ?? ''
     return t.memo.toLowerCase().includes(q) || cat.toLowerCase().includes(q)
   })
-  const { income, expense } = summarize(txs)
+  const { income, expense, saving } = summarize(txs)
 
   return (
     <>
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1">
         {(
           [
             ['all', '전체'],
             ['expense', '💸 지출'],
             ['income', '💰 수입'],
+            ['saving', '🐷 저축'],
           ] as const
         ).map(([id, label]) => (
           <button
             key={id}
             type="button"
+            aria-pressed={type === id}
             onClick={() => setType(id)}
-            className={`press rounded-full px-3.5 py-1.5 font-cute text-sm ${
+            className={`press shrink-0 rounded-full px-2.5 py-1.5 font-cute text-sm ${
               type === id ? 'bg-rose-400 text-white shadow-cute' : 'bg-card text-ink-soft shadow-soft'
             }`}
           >
@@ -132,6 +134,7 @@ function ListView({ all, query, onSelect }: ListProps) {
         <span className="ml-auto text-right text-xs leading-tight tabular-nums text-ink-soft">
           {income > 0 && <span className="block text-sky-500">+{formatNumber(income)}</span>}
           {expense > 0 && <span className="block">-{formatNumber(expense)}</span>}
+          {saving > 0 && <span className="block text-emerald-600">🐷{formatNumber(saving)}</span>}
         </span>
       </div>
 

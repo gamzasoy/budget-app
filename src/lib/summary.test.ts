@@ -14,11 +14,13 @@ describe('summarize', () => {
       tx({ amount: 3000 }),
       tx({ amount: 2000 }),
       tx({ amount: 10000, type: 'income' }),
+      tx({ amount: 4000, type: 'saving' }),
     ])
-    expect(r).toEqual({ income: 10000, expense: 5000, balance: 5000 })
+    // 저축은 지출에 넣지 않고, 남은 돈에서는 뺀다
+    expect(r).toEqual({ income: 10000, expense: 5000, saving: 4000, balance: 1000 })
   })
   it('빈 목록', () => {
-    expect(summarize([])).toEqual({ income: 0, expense: 0, balance: 0 })
+    expect(summarize([])).toEqual({ income: 0, expense: 0, saving: 0, balance: 0 })
   })
 })
 

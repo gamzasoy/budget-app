@@ -35,8 +35,8 @@ describe('dailyTotals', () => {
       tx({ date: '2026-12-01', amount: 500, type: 'income' }),
       tx({ date: '2026-12-02', amount: 7000 }),
     ])
-    expect(m.get('2026-12-01')).toEqual({ income: 500, expense: 3000, count: 2 })
-    expect(m.get('2026-12-02')).toEqual({ income: 0, expense: 7000, count: 1 })
+    expect(m.get('2026-12-01')).toEqual({ income: 500, expense: 3000, saving: 0, count: 2 })
+    expect(m.get('2026-12-02')).toEqual({ income: 0, expense: 7000, saving: 0, count: 1 })
   })
 })
 

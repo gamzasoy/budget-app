@@ -10,16 +10,15 @@ export interface MonthTotal {
   month: string
   income: number
   expense: number
+  saving: number
 }
 
-/** 달별 수입·지출 합계. 기록이 없는 달도 0으로 채운다. */
+/** 달별 수입·지출·저축 합계. 기록이 없는 달도 0으로 채운다. */
 export function monthlyTotals(txs: Transaction[], months: string[]): MonthTotal[] {
-  const map = new Map(months.map((m) => [m, { month: m, income: 0, expense: 0 }]))
+  const map = new Map(months.map((m) => [m, { month: m, income: 0, expense: 0, saving: 0 }]))
   for (const t of txs) {
     const row = map.get(monthOf(t.date))
-    if (!row) continue
-    if (t.type === 'income') row.income += t.amount
-    else row.expense += t.amount
+    if (row) row[t.type] += t.amount
   }
   return months.map((m) => map.get(m)!)
 }

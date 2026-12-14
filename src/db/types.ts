@@ -1,4 +1,5 @@
-export type TxType = 'expense' | 'income'
+/** 저축은 지출로 치지 않고 따로 센다 (통장에서 나가는 돈이라 잔액에서는 빠진다) */
+export type TxType = 'expense' | 'income' | 'saving'
 
 export interface Transaction {
   id: number

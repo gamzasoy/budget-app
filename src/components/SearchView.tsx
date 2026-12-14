@@ -47,13 +47,14 @@ export function SearchView({ onSelect, onToast }: Props) {
   const [from, to] = presetRange(preset, todayKey) ?? normalizeRange(customFrom, customTo)
   const inRange = useRangeTransactions(from, to)
   const results = sortTransactions(filterTransactions(inRange, { query, type, categoryIds }, catMap, accMap), sort)
-  const { income, expense } = summarize(results)
+  const { income, expense, saving } = summarize(results)
 
   // 고를 수 있는 카테고리: 지출 → 수입으로 묶는다. 숨긴 카테고리도 지난 기록을 찾을 수 있게 보여준다.
   const catGroups = (
     [
       ['expense', '지출'],
       ['income', '수입'],
+      ['saving', '저축'],
     ] as const
   )
     .filter(([t]) => type === 'all' || type === t)
@@ -170,12 +171,13 @@ export function SearchView({ onSelect, onToast }: Props) {
 
         <div>
           <p className="mb-1.5 px-1 font-cute text-xs text-ink-soft">🏷 종류</p>
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {(
               [
                 ['all', '전체'],
                 ['expense', '💸 지출'],
                 ['income', '💰 수입'],
+                ['saving', '🐷 저축'],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -201,7 +203,7 @@ export function SearchView({ onSelect, onToast }: Props) {
                 <span
                   key={`label-${g.type}`}
                   className={`flex shrink-0 items-center px-1 font-cute text-[11px] ${
-                    g.type === 'expense' ? 'text-rose-400' : 'text-sky-500'
+                    g.type === 'expense' ? 'text-rose-400' : g.type === 'income' ? 'text-sky-500' : 'text-emerald-600'
                   }`}
                 >
                   {g.label}
@@ -243,6 +245,7 @@ export function SearchView({ onSelect, onToast }: Props) {
             <p className="space-x-2 text-sm tabular-nums">
               {expense > 0 && <span>지출 {formatWon(expense)}</span>}
               {income > 0 && <span className="text-sky-600">수입 {formatWon(income)}</span>}
+              {saving > 0 && <span className="text-emerald-600">저축 {formatWon(saving)}</span>}
             </p>
             {results.length > 0 && (
               <button
