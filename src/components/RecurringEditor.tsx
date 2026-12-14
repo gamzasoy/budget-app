@@ -4,6 +4,7 @@ import { addRecurring, deleteRecurring, runRecurring, setPaused, updateRecurring
 import type { Recurring, TxType } from '../db/types'
 import { formatDayFull, monthOf, today } from '../lib/date'
 import { formatNumber, parseAmount } from '../lib/money'
+import { MemoSuggestions } from './MemoSuggestions'
 import { dateInMonth, describeDay, nextDate, skipPast } from '../lib/recurring'
 
 interface Props {
@@ -26,6 +27,7 @@ export function RecurringEditor({ editing, onClose, onToast }: Props) {
   const [includeThisMonth, setIncludeThisMonth] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [memoOpen, setMemoOpen] = useState(false)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -129,7 +131,13 @@ export function RecurringEditor({ editing, onClose, onToast }: Props) {
                 value={memo}
                 maxLength={30}
                 placeholder={type === 'expense' ? '이름 (예: 넷플릭스, 월세)' : '이름 (예: 월급)'}
-                onChange={(e) => setMemo(e.target.value)}
+                autoComplete="off"
+                onFocus={() => setMemoOpen(true)}
+                onBlur={() => setMemoOpen(false)}
+                onChange={(e) => {
+                  setMemo(e.target.value)
+                  setMemoOpen(true)
+                }}
                 className="w-full bg-transparent font-cute outline-none placeholder:text-ink-soft/50"
               />
               <div className="mt-1 flex items-baseline gap-1 border-t border-dashed border-rose-100 pt-1">
@@ -150,6 +158,19 @@ export function RecurringEditor({ editing, onClose, onToast }: Props) {
                 <span className="font-cute text-lg text-ink-soft">원</span>
               </div>
             </div>
+            <MemoSuggestions
+              open={memoOpen}
+              query={memo}
+              type={type}
+              categoryId={selectedCat?.id}
+              showAmount={!amount}
+              onPick={(e) => {
+                setMemo(e.memo)
+                setMemoOpen(false)
+                if (!selectedCat && cats.some((c) => c.id === e.categoryId)) setCategoryId(e.categoryId)
+                if (!amount && e.amount) setAmount(e.amount)
+              }}
+            />
 
             <div>
               <p className="mb-2 px-1 font-cute text-sm text-ink-soft">📅 {describeDay(day)}에 적어요</p>

@@ -3,6 +3,7 @@ import { useAccounts, useCategories } from '../db/hooks'
 import { addTemplate, deleteTemplate, updateTemplate } from '../db/templates'
 import type { Template, TxType } from '../db/types'
 import { formatNumber, parseAmount } from '../lib/money'
+import { MemoSuggestions } from './MemoSuggestions'
 
 interface Props {
   editing?: Template
@@ -19,6 +20,7 @@ export function TemplateEditor({ editing, onClose }: Props) {
   const [categoryId, setCategoryId] = useState<number | undefined>(editing?.categoryId)
   const [accountId, setAccountId] = useState<number | undefined>(editing?.accountId)
   const [error, setError] = useState('')
+  const [memoOpen, setMemoOpen] = useState(false)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -117,10 +119,27 @@ export function TemplateEditor({ editing, onClose }: Props) {
                 value={memo}
                 maxLength={50}
                 placeholder="아아"
-                onChange={(e) => setMemo(e.target.value)}
+                autoComplete="off"
+                onFocus={() => setMemoOpen(true)}
+                onBlur={() => setMemoOpen(false)}
+                onChange={(e) => {
+                  setMemo(e.target.value)
+                  setMemoOpen(true)
+                }}
                 className="min-w-0 flex-1 bg-transparent py-1 outline-none placeholder:text-ink-soft/50"
               />
             </label>
+            <MemoSuggestions
+              open={memoOpen}
+              query={memo}
+              type={type}
+              categoryId={selectedCat?.id}
+              onPick={(e) => {
+                setMemo(e.memo)
+                setMemoOpen(false)
+                if (!selectedCat && cats.some((c) => c.id === e.categoryId)) setCategoryId(e.categoryId)
+              }}
+            />
             <label className="flex items-center gap-3 rounded-2xl bg-white px-3.5 py-1.5 shadow-soft">
               <span className="shrink-0 font-cute text-sm text-ink-soft">🏷 버튼 이름</span>
               <input

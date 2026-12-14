@@ -9,6 +9,8 @@ import { describeDay } from '../lib/recurring'
 import { presetLabel, type Preset } from '../lib/templates'
 import { markUsed, pinPreset, useSuggestions, useTemplates } from '../db/templates'
 import { useCategoryMap } from '../db/hooks'
+import { MemoSuggestions } from './MemoSuggestions'
+import type { MemoEntry } from '../lib/memo'
 
 const LAST_ACCOUNT_KEY = 'budget-app:lastAccountId'
 
@@ -39,6 +41,7 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
   const [memo, setMemo] = useState(init?.memo ?? '')
   const [repeat, setRepeat] = useState(false)
   const [pin, setPin] = useState(false)
+  const [memoOpen, setMemoOpen] = useState(false)
   const [usedTemplate, setUsedTemplate] = useState<number | undefined>(preset?.templateId)
   const templates = useTemplates()
   const suggestions = useSuggestions(4)
@@ -54,6 +57,16 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
     setUsedTemplate(templateId)
     setError('')
     if (!p.amount) amountRef.current?.focus()
+  }
+  /** 최근 메모를 고르면 메모를 넣고, 비어 있는 카테고리·금액도 채운다 */
+  function pickMemo(e: MemoEntry) {
+    setMemo(e.memo)
+    setMemoOpen(false)
+    if (categoryId === undefined || !visibleCats.some((c) => c.id === categoryId)) {
+      if (visibleCats.some((c) => c.id === e.categoryId)) setCategoryId(e.categoryId)
+    }
+    if (!amount && e.amount) setAmount(e.amount)
+    setError('')
   }
   const [error, setError] = useState('')
   const amountRef = useRef<HTMLInputElement>(null)
@@ -276,10 +289,24 @@ export function TransactionSheet({ editing, initialDate, preset, onClose, onAler
                     value={memo}
                     maxLength={50}
                     placeholder="점심 김치찌개"
-                    onChange={(e) => setMemo(e.target.value)}
+                    autoComplete="off"
+                    onFocus={() => setMemoOpen(true)}
+                    onBlur={() => setMemoOpen(false)}
+                    onChange={(e) => {
+                      setMemo(e.target.value)
+                      setMemoOpen(true)
+                    }}
                     className="min-w-0 flex-1 bg-transparent py-1 outline-none placeholder:text-ink-soft/50"
                   />
                 </label>
+                <MemoSuggestions
+                  open={memoOpen}
+                  query={memo}
+                  type={type}
+                  categoryId={selectedCat?.id}
+                  showAmount={!amount}
+                  onPick={pickMemo}
+                />
                 <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-white px-3.5 py-2.5 shadow-soft">
                   <span className="font-cute text-sm text-ink-soft">⭐ 즐겨찾기에도 추가</span>
                   <input type="checkbox" checked={pin} onChange={(e) => setPin(e.target.checked)} className="peer sr-only" />
