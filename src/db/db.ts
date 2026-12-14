@@ -1,0 +1,39 @@
+import Dexie, { type EntityTable } from 'dexie'
+import { DEFAULT_ACCOUNTS, DEFAULT_CATEGORIES } from './defaults'
+import type { Account, Category, Meta, Transaction } from './types'
+
+export const db = new Dexie('budget-app') as Dexie & {
+  transactions: EntityTable<Transaction, 'id'>
+  categories: EntityTable<Category, 'id'>
+  accounts: EntityTable<Account, 'id'>
+  meta: EntityTable<Meta, 'key'>
+}
+
+db.version(1).stores({
+  transactions: '++id, date, type, categoryId, accountId',
+  categories: '++id, type, order',
+  accounts: '++id, order',
+  meta: 'key',
+})
+
+// 처음 DB가 만들어질 때 기본 카테고리/결제수단을 넣는다.
+db.on('populate', async (tx) => {
+  await tx.table('categories').bulkAdd(DEFAULT_CATEGORIES)
+  await tx.table('accounts').bulkAdd(DEFAULT_ACCOUNTS)
+})
+
+export async function getMeta<T>(key: string): Promise<T | undefined> {
+  const row = await db.meta.get(key)
+  return row?.value as T | undefined
+}
+
+export async function setMeta(key: string, value: unknown): Promise<void> {
+  await db.meta.put({ key, value })
+}
+
+/** 브라우저가 저장소를 임의로 지우지 않도록 요청한다. */
+export async function requestPersistentStorage(): Promise<boolean> {
+  if (!navigator.storage?.persist) return false
+  if (await navigator.storage.persisted()) return true
+  return navigator.storage.persist()
+}

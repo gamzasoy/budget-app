@@ -1,0 +1,248 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect, useRef, useState } from 'react'
+import { CategoryEditor } from '../components/CategoryEditor'
+import { exportBackup, importBackup, LAST_BACKUP_KEY } from '../db/backupIo'
+import { db, getMeta } from '../db/db'
+import { useAccounts, useCategories } from '../db/hooks'
+import type { Category, TxType } from '../db/types'
+
+export function SettingsPage() {
+  return (
+    <div className="space-y-6">
+      <h1 className="text-lg font-bold">설정</h1>
+      <BackupSection />
+      <CategorySection />
+      <AccountSection />
+      <p className="pb-4 text-center text-xs text-slate-400">
+        모든 데이터는 이 기기의 브라우저에만 저장돼요.
+      </p>
+    </div>
+  )
+}
+
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h2 className="mb-2 px-1 text-sm font-semibold text-slate-500">{title}</h2>
+      <div className="overflow-hidden rounded-2xl bg-white">{children}</div>
+    </section>
+  )
+}
+
+function BackupSection() {
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [persisted, setPersisted] = useState<boolean | null>(null)
+  const info = useLiveQuery(async () => ({
+    count: await db.transactions.count(),
+    last: await getMeta<number>(LAST_BACKUP_KEY),
+  }))
+
+  useEffect(() => {
+    navigator.storage?.persisted?.().then(setPersisted)
+  }, [])
+
+  async function onExport() {
+    try {
+      await exportBackup()
+    } catch (e) {
+      alert(`백업 실패: ${(e as Error).message}`)
+    }
+  }
+
+  async function onImport(file: File) {
+    if (!confirm('지금 데이터를 모두 지우고 백업 파일 내용으로 바꿀까요?\n되돌릴 수 없어요.')) return
+    try {
+      const n = await importBackup(file)
+      alert(`복원 완료! 거래 ${n}건을 불러왔어요.`)
+    } catch (e) {
+      alert(`복원 실패: ${(e as Error).message}`)
+    }
+  }
+
+  return (
+    <Card title="백업">
+      <div className="space-y-1 px-4 pt-4 text-sm text-slate-600">
+        <p>저장된 거래 {info?.count ?? 0}건</p>
+        <p>
+          마지막 백업:{' '}
+          {info?.last ? new Date(info.last).toLocaleString('ko-KR') : <span className="text-amber-600">없음</span>}
+        </p>
+        {persisted === false && (
+          <p className="text-xs text-amber-600">
+            브라우저가 저장 공간을 지울 수 있는 상태예요. 홈 화면에 추가해서 쓰고, 백업을 자주 해 주세요.
+          </p>
+        )}
+      </div>
+      <div className="grid grid-cols-2 gap-2 p-4">
+        <button type="button" onClick={onExport} className="rounded-xl bg-blue-600 py-3 font-semibold text-white">
+          백업 파일 저장
+        </button>
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          className="rounded-xl bg-slate-100 py-3 font-semibold"
+        >
+          백업에서 복원
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (f) onImport(f)
+          }}
+        />
+      </div>
+    </Card>
+  )
+}
+
+function CategorySection() {
+  const categories = useCategories()
+  const [type, setType] = useState<TxType>('expense')
+  const [editing, setEditing] = useState<Category | 'new' | null>(null)
+  const list = (categories ?? []).filter((c) => c.type === type)
+
+  async function move(index: number, delta: number) {
+    const a = list[index]
+    const b = list[index + delta]
+    if (!a || !b) return
+    // 순서를 0..n으로 다시 매기면서 두 개를 바꾼다.
+    const reordered = [...list]
+    reordered[index] = b
+    reordered[index + delta] = a
+    await db.transaction('rw', db.categories, () =>
+      Promise.all(reordered.map((c, i) => db.categories.update(c.id, { order: i }))),
+    )
+  }
+
+  return (
+    <Card title="카테고리">
+      <div className="flex gap-2 p-3">
+        {(['expense', 'income'] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => setType(t)}
+            className={`rounded-full px-3 py-1 text-sm ${type === t ? 'bg-slate-900 text-white' : 'bg-slate-100'}`}
+          >
+            {t === 'expense' ? '지출' : '수입'}
+          </button>
+        ))}
+      </div>
+      <ul>
+        {list.map((c, i) => (
+          <li key={c.id} className="flex items-center gap-2 border-t border-slate-100 px-4 py-2">
+            <button
+              type="button"
+              onClick={() => setEditing(c)}
+              className={`flex flex-1 items-center gap-3 py-1 text-left ${c.hidden ? 'opacity-40' : ''}`}
+            >
+              <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: c.color }} />
+              <span className="text-xl">{c.icon}</span>
+              <span>{c.name}</span>
+              {c.hidden && <span className="text-xs text-slate-500">(숨김)</span>}
+            </button>
+            {c.hidden && (
+              <button
+                type="button"
+                onClick={() => db.categories.update(c.id, { hidden: false })}
+                className="rounded-lg bg-slate-100 px-2 py-1 text-xs"
+              >
+                보이기
+              </button>
+            )}
+            <button
+              type="button"
+              aria-label="위로"
+              disabled={i === 0}
+              onClick={() => move(i, -1)}
+              className="h-8 w-8 rounded-lg text-slate-500 disabled:opacity-20"
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              aria-label="아래로"
+              disabled={i === list.length - 1}
+              onClick={() => move(i, 1)}
+              className="h-8 w-8 rounded-lg text-slate-500 disabled:opacity-20"
+            >
+              ↓
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        onClick={() => setEditing('new')}
+        className="w-full border-t border-slate-100 py-3 text-sm font-semibold text-blue-600"
+      >
+        + 카테고리 추가
+      </button>
+      {editing && (
+        <CategoryEditor
+          type={type}
+          editing={editing === 'new' ? undefined : editing}
+          nextOrder={list.length}
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </Card>
+  )
+}
+
+function AccountSection() {
+  const accounts = useAccounts()
+
+  async function add() {
+    const name = prompt('결제수단 이름 (예: 신한카드)')?.trim()
+    if (!name) return
+    await db.accounts.add({ name: name.slice(0, 15), order: accounts?.length ?? 0 })
+  }
+
+  async function rename(id: number, current: string) {
+    const name = prompt('새 이름', current)?.trim()
+    if (!name || name === current) return
+    await db.accounts.update(id, { name: name.slice(0, 15) })
+  }
+
+  async function remove(id: number, name: string) {
+    if ((accounts?.length ?? 0) <= 1) return alert('결제수단은 하나 이상 있어야 해요.')
+    const used = await db.transactions.where('accountId').equals(id).count()
+    if (used > 0) return alert(`'${name}'(으)로 적은 거래가 ${used}건 있어서 지울 수 없어요.`)
+    if (!confirm(`'${name}'을(를) 삭제할까요?`)) return
+    await db.accounts.delete(id)
+  }
+
+  return (
+    <Card title="결제수단">
+      <ul>
+        {accounts?.map((a, i) => (
+          <li
+            key={a.id}
+            className={`flex items-center gap-2 px-4 py-3 ${i > 0 ? 'border-t border-slate-100' : ''}`}
+          >
+            <span className="flex-1">{a.name}</span>
+            <button type="button" onClick={() => rename(a.id, a.name)} className="px-2 text-sm text-slate-500">
+              이름 변경
+            </button>
+            <button type="button" onClick={() => remove(a.id, a.name)} className="px-2 text-sm text-red-500">
+              삭제
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        onClick={add}
+        className="w-full border-t border-slate-100 py-3 text-sm font-semibold text-blue-600"
+      >
+        + 결제수단 추가
+      </button>
+    </Card>
+  )
+}

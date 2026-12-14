@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest'
+import { validateBackup } from './backup'
+
+const valid = () => ({
+  app: 'budget-app',
+  version: 1,
+  exportedAt: '2026-12-14T00:00:00.000Z',
+  categories: [{ id: 1, name: '식비', type: 'expense', icon: '🍚', color: '#f97316', order: 0, hidden: false }],
+  accounts: [{ id: 1, name: '카드', order: 0 }],
+  transactions: [
+    { id: 1, date: '2026-12-14', amount: 9000, type: 'expense', categoryId: 1, accountId: 1, memo: '점심', createdAt: 1 },
+  ],
+})
+
+describe('validateBackup', () => {
+  it('정상 파일을 통과시킨다', () => {
+    const r = validateBackup(valid())
+    expect(r.transactions).toHaveLength(1)
+    expect(r.categories[0].name).toBe('식비')
+  })
+  it('다른 앱 파일은 거부', () => {
+    expect(() => validateBackup({ ...valid(), app: 'other' })).toThrow('이 앱에서 만든')
+    expect(() => validateBackup(null)).toThrow()
+  })
+  it('미래 버전은 거부', () => {
+    expect(() => validateBackup({ ...valid(), version: 99 })).toThrow('버전')
+  })
+  it('없는 카테고리를 가리키는 거래는 거부', () => {
+    const d = valid()
+    d.transactions[0].categoryId = 42
+    expect(() => validateBackup(d)).toThrow('거래 1번')
+  })
+  it('음수·소수 금액, 잘못된 날짜는 거부', () => {
+    for (const patch of [{ amount: -1 }, { amount: 1.5 }, { date: '2026/12/14' }]) {
+      const d = valid()
+      Object.assign(d.transactions[0], patch)
+      expect(() => validateBackup(d)).toThrow('거래 1번')
+    }
+  })
+  it('알 수 없는 필드는 버린다', () => {
+    const d = valid()
+    Object.assign(d.transactions[0], { evil: 'x' })
+    expect(validateBackup(d).transactions[0]).not.toHaveProperty('evil')
+  })
+})

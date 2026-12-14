@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  background: #f1f5f9;
+}
+
+body {
+  @apply bg-slate-100 text-slate-900 antialiased;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", system-ui, sans-serif;
+  overscroll-behavior-y: none;
+}
+
+/* iOS에서 입력칸 포커스 시 확대되지 않도록 16px 이상 유지 */
+input, select, textarea {
+  font-size: max(16px, 1em);
+}
