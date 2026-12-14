@@ -4,7 +4,7 @@ import { db, setMeta } from './db'
 export const LAST_BACKUP_KEY = 'lastBackupAt'
 
 export async function buildBackup(): Promise<BackupFile> {
-  return db.transaction('r', [db.categories, db.accounts, db.transactions, db.budgets], async () => ({
+  return db.transaction('r', [db.categories, db.accounts, db.transactions, db.budgets, db.recurrings], async () => ({
     app: BACKUP_APP,
     version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
@@ -12,6 +12,7 @@ export async function buildBackup(): Promise<BackupFile> {
     accounts: await db.accounts.toArray(),
     transactions: await db.transactions.toArray(),
     budgets: await db.budgets.toArray(),
+    recurrings: await db.recurrings.toArray(),
   }))
 }
 
@@ -57,12 +58,19 @@ export async function importBackup(file: File): Promise<number> {
     throw new Error('JSON 파일을 읽을 수 없어요.')
   }
   const data = validateBackup(parsed)
-  await db.transaction('rw', [db.categories, db.accounts, db.transactions, db.budgets], async () => {
-    await Promise.all([db.categories.clear(), db.accounts.clear(), db.transactions.clear(), db.budgets.clear()])
+  await db.transaction('rw', [db.categories, db.accounts, db.transactions, db.budgets, db.recurrings], async () => {
+    await Promise.all([
+      db.categories.clear(),
+      db.accounts.clear(),
+      db.transactions.clear(),
+      db.budgets.clear(),
+      db.recurrings.clear(),
+    ])
     await db.categories.bulkAdd(data.categories)
     await db.accounts.bulkAdd(data.accounts)
     await db.transactions.bulkAdd(data.transactions)
     await db.budgets.bulkAdd(data.budgets)
+    await db.recurrings.bulkAdd(data.recurrings)
   })
   return data.transactions.length
 }

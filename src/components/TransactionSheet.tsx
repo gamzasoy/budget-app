@@ -5,6 +5,7 @@ import { useAccounts, useCategories } from '../db/hooks'
 import type { Transaction, TxType } from '../db/types'
 import { monthOf, today } from '../lib/date'
 import { formatNumber, parseAmount } from '../lib/money'
+import { describeDay } from '../lib/recurring'
 
 const LAST_ACCOUNT_KEY = 'budget-app:lastAccountId'
 
@@ -30,6 +31,7 @@ export function TransactionSheet({ editing, initialDate, onClose, onAlert }: Pro
   )
   const [date, setDate] = useState(editing?.date ?? initialDate ?? today())
   const [memo, setMemo] = useState(editing?.memo ?? '')
+  const [repeat, setRepeat] = useState(false)
   const [error, setError] = useState('')
   const amountRef = useRef<HTMLInputElement>(null)
 
@@ -69,6 +71,20 @@ export function TransactionSheet({ editing, initialDate, onClose, onAlert }: Pro
     const before = type === 'expense' ? await snapshotSpending(month) : null
     if (editing) {
       await db.transactions.update(editing.id, data)
+    } else if (repeat) {
+      // 이 거래를 첫 번째로 하는 고정지출 규칙을 같이 만든다
+      await db.transaction('rw', db.recurrings, db.transactions, async () => {
+        const { date: _d, ...rule } = data
+        const recurringId = await db.recurrings.add({
+          ...rule,
+          day: Number(date.slice(8)),
+          startDate: date,
+          lastDate: date,
+          paused: false,
+          createdAt: Date.now(),
+        })
+        await db.transactions.add({ ...data, createdAt: Date.now(), recurringId })
+      })
     } else {
       await db.transactions.add({ ...data, createdAt: Date.now() })
     }
@@ -216,6 +232,28 @@ export function TransactionSheet({ editing, initialDate, onClose, onAlert }: Pro
                     className="min-w-0 flex-1 bg-transparent py-1 outline-none placeholder:text-ink-soft/50"
                   />
                 </label>
+                {!editing && date && (
+                  <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-white px-3.5 py-2.5 shadow-soft">
+                    <span className="font-cute text-sm text-ink-soft">🔁 {describeDay(Number(date.slice(8)))} 반복</span>
+                    <span className="ml-auto text-[11px] text-ink-soft">{repeat ? '고정지출로 등록돼요' : ''}</span>
+                    <input
+                      type="checkbox"
+                      checked={repeat}
+                      onChange={(e) => setRepeat(e.target.checked)}
+                      className="peer sr-only"
+                    />
+                    <span
+                      aria-hidden
+                      className="relative h-6 w-10 shrink-0 rounded-full bg-rose-100 transition-colors peer-checked:bg-rose-400 after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-rose-300"
+                    />
+                  </label>
+                )}
+                {editing?.recurringId && (
+                  <p className="px-1 text-xs leading-snug text-ink-soft">
+                    🔁 고정지출로 자동으로 적힌 거래예요. 여기서 고쳐도 이 거래만 바뀌어요. 다음 달 금액은 설정 → 고정지출에서 바꿔
+                    주세요.
+                  </p>
+                )}
               </div>
             </div>
           </div>

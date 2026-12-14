@@ -3,6 +3,7 @@ import { BottomNav, type Tab } from './components/BottomNav'
 import { Toast } from './components/Toast'
 import { TransactionSheet } from './components/TransactionSheet'
 import { requestPersistentStorage } from './db/db'
+import { runRecurring } from './db/recurring'
 import type { Transaction } from './db/types'
 import { currentMonth } from './lib/date'
 import { HistoryPage } from './pages/HistoryPage'
@@ -25,6 +26,18 @@ export default function App() {
     requestPersistentStorage().catch(() => {})
   }, [])
 
+  // 앱을 열 때, 그리고 다시 돌아왔을 때(다음 날 등) 날짜가 된 고정지출을 적는다.
+  useEffect(() => {
+    const run = () =>
+      runRecurring()
+        .then((n) => n > 0 && setToast(`🔁 고정지출 ${n}건을 자동으로 적었어요`))
+        .catch(() => {})
+    run()
+    const onVisible = () => document.visibilityState === 'visible' && run()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [])
+
   const openNew = (date?: string) => setSheet({ open: true, date })
   const openEdit = (tx: Transaction) => setSheet({ open: true, editing: tx })
   const closeSheet = useCallback(() => setSheet({ open: false }), [])
@@ -38,7 +51,13 @@ export default function App() {
     // 커버 화면: 한 단 / 펼친 화면(wide): 넓게 두 단
     <div className="mx-auto min-h-dvh max-w-md px-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-32 wide:max-w-5xl wide:px-8 wide:pt-6">
       {tab === 'home' && (
-        <HomePage month={month} onMonthChange={setMonth} onSelect={openEdit} onSeeAll={() => changeTab('history')} />
+        <HomePage
+          month={month}
+          onMonthChange={setMonth}
+          onSelect={openEdit}
+          onSeeAll={() => changeTab('history')}
+          onManageRecurring={() => changeTab('settings')}
+        />
       )}
       {tab === 'history' && (
         <HistoryPage month={month} onMonthChange={setMonth} onSelect={openEdit} onAdd={openNew} />
@@ -48,7 +67,7 @@ export default function App() {
           <StatsPage month={month} onMonthChange={setMonth} />
         </Suspense>
       )}
-      {tab === 'settings' && <SettingsPage />}
+      {tab === 'settings' && <SettingsPage onToast={setToast} />}
 
       <BottomNav tab={tab} onChange={changeTab} onAdd={() => openNew()} />
 

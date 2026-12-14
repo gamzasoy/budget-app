@@ -25,7 +25,14 @@ export function TransactionRow({ tx, category, account, onClick, dateLabel }: Pr
         {category?.icon ?? '❔'}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium">{tx.memo || category?.name || '분류 없음'}</span>
+        <span className="block truncate font-medium">
+          {tx.recurringId !== undefined && (
+            <span className="mr-1 text-xs" title="고정지출" aria-label="고정지출">
+              🔁
+            </span>
+          )}
+          {tx.memo || category?.name || '분류 없음'}
+        </span>
         <span className="block truncate text-xs text-ink-soft">
           {[dateLabel, tx.memo ? category?.name : null, account?.name].filter(Boolean).join(' · ')}
         </span>

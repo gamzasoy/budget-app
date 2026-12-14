@@ -1,7 +1,7 @@
-import type { Account, Budget, Category, Transaction } from '../db/types'
+import type { Account, Budget, Category, Recurring, Transaction } from '../db/types'
 
 export const BACKUP_APP = 'budget-app'
-export const BACKUP_VERSION = 2
+export const BACKUP_VERSION = 3
 
 export interface BackupFile {
   app: typeof BACKUP_APP
@@ -11,6 +11,7 @@ export interface BackupFile {
   accounts: Account[]
   transactions: Transaction[]
   budgets: Budget[]
+  recurrings: Recurring[]
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
@@ -70,6 +71,20 @@ export function validateBackup(data: unknown): BackupFile {
     if (!ok) throw new Error(`예산 ${i + 1}번 항목이 올바르지 않아요.`)
   })
 
+  // v2 이하 백업에는 고정지출이 없다.
+  const recurrings = data.recurrings ?? []
+  if (!Array.isArray(recurrings)) throw new Error('백업 파일 구조가 올바르지 않아요.')
+  recurrings.forEach((r, i) => {
+    const ok =
+      isObj(r) && isInt(r.id) && isType(r.type) && isInt(r.amount) && r.amount > 0 &&
+      isInt(r.categoryId) && catIds.has(r.categoryId) && isInt(r.accountId) && accIds.has(r.accountId) &&
+      isInt(r.day) && r.day >= 1 && r.day <= 31 &&
+      isStr(r.startDate) && DATE_RE.test(r.startDate) &&
+      (r.lastDate === null || (isStr(r.lastDate) && DATE_RE.test(r.lastDate)))
+    if (!ok) throw new Error(`고정지출 ${i + 1}번 항목이 올바르지 않아요.`)
+  })
+  const recIds = new Set(recurrings.map((r) => r.id))
+
   return {
     app: BACKUP_APP,
     version: data.version,
@@ -87,8 +102,14 @@ export function validateBackup(data: unknown): BackupFile {
       categoryId: t.categoryId, accountId: t.accountId,
       memo: isStr(t.memo) ? t.memo : '',
       createdAt: isInt(t.createdAt) ? t.createdAt : 0,
+      ...(isInt(t.recurringId) && recIds.has(t.recurringId) ? { recurringId: t.recurringId } : {}),
     })),
     budgets: budgets.map((b) => ({ id: b.id, categoryId: b.categoryId, fromMonth: b.fromMonth, amount: b.amount })),
+    recurrings: recurrings.map((r) => ({
+      id: r.id, type: r.type, amount: r.amount, categoryId: r.categoryId, accountId: r.accountId,
+      memo: isStr(r.memo) ? r.memo : '', day: r.day, startDate: r.startDate, lastDate: r.lastDate,
+      paused: r.paused === true, createdAt: isInt(r.createdAt) ? r.createdAt : 0,
+    })),
   }
 }
 

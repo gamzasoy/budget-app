@@ -9,6 +9,8 @@ export interface Transaction {
   accountId: number
   memo: string
   createdAt: number
+  /** 고정지출로 자동 등록된 거래면 그 규칙 id */
+  recurringId?: number
 }
 
 export interface Category {
@@ -38,4 +40,19 @@ export interface Budget {
   categoryId: number
   fromMonth: string // YYYY-MM
   amount: number // 0이면 예산 없음
+}
+
+/** 고정지출(반복 거래) 규칙. 매달 day일에 자동으로 거래를 적는다. */
+export interface Recurring {
+  id: number
+  type: TxType
+  amount: number
+  categoryId: number
+  accountId: number
+  memo: string
+  day: number // 1~31, 짧은 달은 마지막 날
+  startDate: string // 이 날짜부터 적는다 (YYYY-MM-DD)
+  lastDate: string | null // 마지막으로 적은(또는 건너뛴) 날짜. 이후 것만 적는다
+  paused: boolean
+  createdAt: number
 }

@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { BudgetCard } from '../components/BudgetCard'
 import { BudgetEditor } from '../components/BudgetEditor'
+import { UpcomingCard } from '../components/UpcomingCard'
 import { exportBackup, LAST_BACKUP_KEY } from '../db/backupIo'
 import { db, getMeta } from '../db/db'
 import { useMonthTransactions } from '../db/hooks'
@@ -10,7 +11,7 @@ import { DayList } from '../components/DayList'
 import { MonthNav } from '../components/MonthNav'
 import { useMonthBudgets } from '../db/budgets'
 import { budgetStatus, TOTAL_BUDGET } from '../lib/budget'
-import { daysBetween, today } from '../lib/date'
+import { currentMonth, daysBetween, today } from '../lib/date'
 import { formatWon } from '../lib/money'
 import { summarize, type Totals } from '../lib/summary'
 
@@ -21,6 +22,7 @@ interface Props {
   onMonthChange: (m: string) => void
   onSelect: (tx: Transaction) => void
   onSeeAll: () => void
+  onManageRecurring: () => void
 }
 
 /** 예산이 있으면 예산 기준, 없으면 수입 대비 지출에 따라 돼지가 한마디 */
@@ -41,7 +43,7 @@ function piggySays({ income, expense }: Totals, month: string, budget?: number):
   return { face: '🐖', text: '지갑이 울고 있어요… 🥲' }
 }
 
-export function HomePage({ month, onMonthChange, onSelect, onSeeAll }: Props) {
+export function HomePage({ month, onMonthChange, onSelect, onSeeAll, onManageRecurring }: Props) {
   const txs = useMonthTransactions(month)
   const totals = summarize(txs)
   const { income, expense, balance } = totals
@@ -86,6 +88,8 @@ export function HomePage({ month, onMonthChange, onSelect, onSeeAll }: Props) {
         </section>
 
         <BudgetCard month={month} transactions={txs} onEdit={() => setEditingBudget(true)} />
+
+        {month === currentMonth() && <UpcomingCard onManage={onManageRecurring} />}
 
         {backupDays != null && backupDays >= BACKUP_REMIND_DAYS && (
           <section className="flex items-center gap-3 rounded-3xl border-2 border-dashed border-amber-200 bg-amber-50 p-3.5 text-sm">

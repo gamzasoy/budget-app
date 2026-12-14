@@ -32,6 +32,11 @@ export function CategoryEditor({ type, editing, nextOrder, onClose }: Props) {
 
   async function remove() {
     if (!editing) return
+    const rules = await db.recurrings.where('categoryId').equals(editing.id).count()
+    if (rules > 0) {
+      alert(`이 카테고리를 쓰는 고정지출이 ${rules}개 있어요.\n설정 → 고정지출에서 먼저 바꾸거나 지워 주세요.`)
+      return
+    }
     const used = await db.transactions.where('categoryId').equals(editing.id).count()
     if (used > 0) {
       if (confirm(`이 카테고리로 적은 거래가 ${used}건 있어서 지울 수 없어요.\n대신 숨길까요? (기존 내역은 그대로 남아요)`)) {

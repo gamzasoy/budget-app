@@ -3,7 +3,7 @@ import { validateBackup } from './backup'
 
 const valid = () => ({
   app: 'budget-app',
-  version: 2,
+  version: 3,
   exportedAt: '2026-12-14T00:00:00.000Z',
   categories: [{ id: 1, name: '식비', type: 'expense', icon: '🍚', color: '#f97316', order: 0, hidden: false }],
   accounts: [{ id: 1, name: '카드', order: 0 }],
@@ -13,6 +13,12 @@ const valid = () => ({
   budgets: [
     { id: 1, categoryId: 0, fromMonth: '2026-12', amount: 500000 },
     { id: 2, categoryId: 1, fromMonth: '2026-12', amount: 200000 },
+  ],
+  recurrings: [
+    {
+      id: 1, type: 'expense', amount: 13500, categoryId: 1, accountId: 1, memo: '넷플릭스',
+      day: 18, startDate: '2026-12-01', lastDate: null as string | null, paused: false, createdAt: 1,
+    },
   ],
 })
 
@@ -58,5 +64,24 @@ describe('validateBackup', () => {
     const e = valid()
     e.budgets[0].fromMonth = '2026-12-01'
     expect(() => validateBackup(e)).toThrow('예산 1번')
+  })
+  it('예전(v2) 백업은 고정지출 없이 읽는다', () => {
+    const d: Record<string, unknown> = { ...valid(), version: 2 }
+    delete d.recurrings
+    expect(validateBackup(d).recurrings).toEqual([])
+  })
+  it('거래의 고정지출 표시는 있는 규칙일 때만 남긴다', () => {
+    const d = valid()
+    Object.assign(d.transactions[0], { recurringId: 1 })
+    expect(validateBackup(d).transactions[0].recurringId).toBe(1)
+    Object.assign(d.transactions[0], { recurringId: 99 })
+    expect(validateBackup(d).transactions[0]).not.toHaveProperty('recurringId')
+  })
+  it('잘못된 고정지출은 거부', () => {
+    for (const patch of [{ day: 0 }, { day: 32 }, { categoryId: 42 }, { lastDate: '2026-12' }, { amount: 0 }]) {
+      const d = valid()
+      Object.assign(d.recurrings[0], patch)
+      expect(() => validateBackup(d)).toThrow('고정지출 1번')
+    }
   })
 })

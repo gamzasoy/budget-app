@@ -40,6 +40,9 @@ Account      id, name, order
 Meta         key, value   (lastBackupAt 등)
 Budget       id, categoryId(0=전체), fromMonth(YYYY-MM), amount(0=없음)
              → 정한 달부터 다음 설정 전까지 계속 적용
+Recurring    id, type, amount, categoryId, accountId, memo, day(1~31, 짧은 달은 말일),
+             startDate, lastDate(여기까지 적음), paused
+             → 거래에는 recurringId로 표시
 ```
 
 ## 로드맵
@@ -76,7 +79,11 @@ Budget       id, categoryId(0=전체), fromMonth(YYYY-MM), amount(0=없음)
   - 건수·합계 요약, 최신순(날짜별 묶음) / 금액순, 200건씩 더 보기
 
 ### 3단계: 편의 기능
-- [ ] 고정지출 자동 등록 (월세, 구독료)
+- [x] 고정지출 자동 등록 (설정 → 🔁 고정지출, 고정수입도 가능)
+  - 앱을 열 때/다시 돌아올 때 날짜가 된 것을 적음. 못 연 동안 밀린 것도 한 번에, 중복 없이
+  - 입력창의 "매달 N일 반복"으로 바로 등록, 자동으로 적힌 거래에 🔁 표시
+  - 수정·다시 켜기는 오늘 이후부터 (지난 날짜를 소급해 적지 않음), 삭제해도 지난 거래는 남음
+  - 홈에 이번 달 남은 고정지출, 백업 v3에 포함
 - [ ] 자주 쓰는 거래 템플릿 / 최근 메모 자동완성
 - [ ] 결제수단별 잔액
 - [ ] CSV 내보내기 (엑셀에서 보기)

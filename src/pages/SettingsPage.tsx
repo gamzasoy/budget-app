@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 import { BudgetEditor } from '../components/BudgetEditor'
 import { CategoryEditor } from '../components/CategoryEditor'
+import { RecurringSection } from '../components/RecurringSection'
 import { useMonthBudgets } from '../db/budgets'
 import { TOTAL_BUDGET } from '../lib/budget'
 import { currentMonth, formatMonth } from '../lib/date'
@@ -11,7 +12,7 @@ import { db, getMeta } from '../db/db'
 import { useAccounts, useCategories } from '../db/hooks'
 import type { Category, TxType } from '../db/types'
 
-export function SettingsPage() {
+export function SettingsPage({ onToast }: { onToast: (message: string) => void }) {
   return (
     <div className="space-y-5">
       <h1 className="flex items-center gap-2 px-1 font-cute text-2xl">
@@ -20,6 +21,7 @@ export function SettingsPage() {
       <div className="space-y-5 wide:grid wide:grid-cols-2 wide:items-start wide:gap-6 wide:space-y-0">
         <div className="space-y-5">
           <BudgetSection />
+          <RecurringSection onToast={onToast} />
           <BackupSection />
           <AccountSection />
         </div>
@@ -255,6 +257,8 @@ function AccountSection() {
 
   async function remove(id: number, name: string) {
     if ((accounts?.length ?? 0) <= 1) return alert('결제수단은 하나 이상 있어야 해요.')
+    const rules = await db.recurrings.where('accountId').equals(id).count()
+    if (rules > 0) return alert(`'${name}'을(를) 쓰는 고정지출이 ${rules}개 있어서 지울 수 없어요.`)
     const used = await db.transactions.where('accountId').equals(id).count()
     if (used > 0) return alert(`'${name}'(으)로 적은 거래가 ${used}건 있어서 지울 수 없어요.`)
     if (!confirm(`'${name}'을(를) 삭제할까요?`)) return
