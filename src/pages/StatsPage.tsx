@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts'
 import { MonthNav } from '../components/MonthNav'
+import { TrendCard } from '../components/TrendCard'
 import { useMonthBudgets } from '../db/budgets'
 import { useCategoryMap, useMonthTransactions } from '../db/hooks'
 import type { TxType } from '../db/types'
@@ -48,6 +49,8 @@ export function StatsPage({ month, onMonthChange }: Props) {
           ))}
         </div>
       </div>
+
+      <TrendCard month={month} type={type} onMonthChange={onMonthChange} />
 
       {data.length === 0 ? (
         <div className="rounded-3xl bg-white p-8 text-center shadow-soft">

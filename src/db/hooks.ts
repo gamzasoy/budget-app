@@ -32,3 +32,11 @@ export function useAccountMap(): Map<number, Account> {
   const accs = useAccounts()
   return new Map((accs ?? []).map((a) => [a.id, a]))
 }
+
+/** from~to(YYYY-MM-DD, 양 끝 포함) 사이 거래 */
+export function useRangeTransactions(from: string, to: string): Transaction[] {
+  return (
+    useLiveQuery(() => db.transactions.where('date').between(from, to, true, true).toArray(), [from, to]) ??
+    EMPTY_TX
+  )
+}
