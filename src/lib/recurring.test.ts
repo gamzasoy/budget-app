@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { dateInMonth, dayAfter, dayBefore, describeDay, dueDates, nextDate, skipPast, upcomingThisMonth } from './recurring'
+import type { Recurring, Transaction } from '../db/types'
+import { dateInMonth, dayAfter, dayBefore, describeDay, dueDates, nextDate, skipPast, recurringReport, upcomingThisMonth } from './recurring'
 
 describe('dateInMonth', () => {
   it('짧은 달은 마지막 날로', () => {
@@ -74,5 +75,58 @@ describe('helpers', () => {
       [3, '2026-12-20'],
       [1, '2026-12-25'],
     ])
+  })
+})
+
+describe('recurringReport', () => {
+  const rule = (p: Partial<Recurring>): Recurring => ({
+    id: 1, type: 'expense', amount: 13500, categoryId: 1, accountId: 1, memo: '넷플릭스',
+    day: 18, startDate: '2026-11-01', lastDate: null, paused: false, createdAt: 0, ...p,
+  })
+  const tx = (p: Partial<Transaction>): Transaction => ({
+    id: 0, date: '2026-12-18', amount: 13500, type: 'expense', categoryId: 1, accountId: 1,
+    memo: '넷플릭스', createdAt: 0, ...p,
+  })
+  const rules = [
+    rule({ id: 1, lastDate: '2026-12-18' }),
+    rule({ id: 2, memo: '월세', amount: 500000, day: 25, lastDate: '2026-11-25' }),
+    rule({ id: 3, memo: '멈춘 것', day: 28, paused: true }),
+    rule({ id: 4, type: 'saving', memo: '적금', amount: 300000, day: 10, lastDate: '2026-12-10' }),
+  ]
+  const txs = [
+    tx({ recurringId: 1 }),
+    tx({ recurringId: 4, type: 'saving', amount: 300000, date: '2026-12-10' }),
+    tx({ amount: 9000, memo: '점심' }), // 고정지출이 아닌 거래
+    tx({ recurringId: 9, memo: '지운 규칙', amount: 1000, date: '2026-12-02' }),
+  ]
+
+  it('이번 달: 적힌 것 + 남은 예정, 종류별로', () => {
+    const r = recurringReport(txs, rules, '2026-12', 'expense', '2026-12-21')
+    expect(r.items.map((i) => [i.recurringId, i.dates, i.upcoming])).toEqual([
+      [9, ['2026-12-02'], false],
+      [1, ['2026-12-18'], false],
+      [2, ['2026-12-25'], true],
+    ])
+    expect(r.items[0].rule).toBeUndefined()
+    expect(r).toMatchObject({ done: 14500, upcoming: 500000 })
+    expect(recurringReport(txs, rules, '2026-12', 'saving', '2026-12-21')).toMatchObject({ done: 300000, upcoming: 0 })
+  })
+
+  it('지난달은 적힌 것만, 다음 달은 모두 예정', () => {
+    expect(recurringReport(txs, rules, '2026-11', 'expense', '2026-12-21').items).toEqual([])
+    const next = recurringReport([], rules, '2027-01', 'expense', '2026-12-21')
+    expect(next.items.map((i) => [i.recurringId, i.dates[0]])).toEqual([[1, '2027-01-18'], [2, '2027-01-25']])
+    expect(next.done).toBe(0)
+  })
+
+  it('한 달에 여러 번 적혔으면 합친다', () => {
+    const r = recurringReport(
+      [tx({ recurringId: 1 }), tx({ recurringId: 1, date: '2026-12-01' })],
+      rules,
+      '2026-12',
+      'expense',
+      '2026-12-21',
+    )
+    expect(r.items[0]).toMatchObject({ amount: 27000, dates: ['2026-12-01', '2026-12-18'] })
   })
 })

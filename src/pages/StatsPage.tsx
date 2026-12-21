@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { TX_TYPES, txType } from '../lib/txType'
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts'
 import { MonthNav } from '../components/MonthNav'
+import { RecurringStatsCard } from '../components/RecurringStatsCard'
 import { TrendCard } from '../components/TrendCard'
 import { useMonthBudgets } from '../db/budgets'
 import { useCategoryMap, useMonthTransactions } from '../db/hooks'
@@ -135,6 +136,8 @@ export function StatsPage({ month, onMonthChange }: Props) {
           </section>
         </div>
       )}
+
+      <RecurringStatsCard month={month} type={type} transactions={txs} total={total} />
     </div>
   )
 }
